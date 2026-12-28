@@ -7,7 +7,7 @@
 配置按应用目录保存在 %LOCALAPPDATA%\CodexDesktopPet 下，升级保留配置。卸载也保留用户数据。
 
 已自带 Python 运行环境和角色图集。没有 Codex 时仍可使用桌宠和动画图鉴。
-任务状态和额度依赖本机登录的 Codex 及其本地数据。安装器不会注册或信任任何 Codex Hook。
+安装版和便携版无需开启 Codex Hook。任务状态和额度依赖本机登录的 Codex 及其本地数据。
 网易云音乐联动需要 Windows 版网易云客户端。仅检测播放状态，不录音。
 本地诊断请在程序目录运行 runtime\python.exe -B -m python_pet.wpf --verify。
 

@@ -68,6 +68,8 @@ Start-Pet.cmd --verify
 
 ### 可选的源码项目 Hook
 
+此设置只针对在 Codex 中打开的小蕾米源码项目。安装版和便携版的日常任务监听、完成提醒和额度查询无需此步骤。Hook 默认启用，项目中的命令需要单独审核。若配置里明确关闭了 Hook，请先检查 [Codex 官方说明](https://developers.openai.com/codex/hooks/)。
+
 1. 在 Codex 桌面版打开这个项目（直接包含 `.codex` 的目录），创建一条本地会话。确认项目在 Codex 中受信任。
 2. 在输入框选择「Review hooks」，或打开 **Settings → Hooks**，审核并信任本项目 [`.codex/hooks.json`](../.codex/hooks.json) 中的桌宠 Hook。已有会话未看到新增 Hook 时，在这个项目中新建会话再试。桌面版没有审核入口时，在项目目录运行 `codex`，使用 `/hooks` 审核。
 3. 发送一个任务。桌宠会显示「工作中」。Codex 发起 Hook 支持的权限审批时会显示「等待审批」，回合结束时会显示「已完成」。点气泡打开该本地会话，并在 Codex 界面处理审批。有多条提醒时，右键角色可以查看其他提醒。桌宠会核实会话已保存在本机，临时回合不会出现在提醒里。
@@ -113,7 +115,7 @@ Codex 的 Hook 格式与内部 SQLite 表结构可能随版本变化；升级 Co
 
 ## 参考文档
 
-[Codex Hooks 官方文档](https://learn.chatgpt.com/docs/hooks) · [Codex 桌面深链接](https://learn.chatgpt.com/docs/app/commands#deep-links)
+[Codex Hooks 官方文档](https://developers.openai.com/codex/hooks/) · [Codex 桌面深链接](https://learn.chatgpt.com/docs/app/commands#deep-links)
 
 ## 素材来源
 
