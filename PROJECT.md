@@ -5,13 +5,13 @@
 | README.md | 下载、启动、连接 Codex、使用与排错 |
 | Start-Pet.cmd、requirements-wpf.txt | 源码启动与依赖 |
 | python_pet/ | Python 主程序、动画、窗口交互、Codex 与网易云联动 |
-| Pet*.xaml | WPF 主窗口、菜单与额度界面 |
+| ui/ | WPF 主窗口、菜单与额度界面 |
 | assets/ | 运行时动画与光标 |
 | ASSET-USAGE.md、packaging/remielle/ | 本项目改动记录与上游声明 |
 | packaging/ | 构建脚本、启动器、安装器及便携包 |
 | .codex/hooks/ | 可选的源码项目事件监听 |
 | python_pet/backend_checks.py、wpf_checks.py | 后台与界面自检 |
-| Q版蕾米/ | 官方参考素材，发布前单独审查 |
+| Q版蕾米/ | 本机参考素材，已从当前版本移出，历史提交仍包含 |
 | .build/、release/ | 本机构建缓存与成品，发布时只选当次成品 |
 
 ## 发布检查

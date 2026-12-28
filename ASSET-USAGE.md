@@ -12,7 +12,7 @@
 | assets/pat.png、pat-lean.png、nap.png | 增加摸头、主动蹭手、打瞌睡和醒来动作 |
 | assets/listening.png、completion.png、quota-drained.png | 增加听音乐、任务完成跳跃和额度耗尽反馈 |
 | assets/idle.gif、writing.png | 用于待机和写字表现 |
-| Q版蕾米/ | 官方 Spine 参考文件及拆分图，当前构建脚本不复制此目录 |
+| Q版蕾米/ | 官方 Spine 参考文件及拆分图，仅保留在本机及历史提交中 |
 
 以上记录描述本项目的处理方式。素材限非商业同人交流，保留原作者署名及来源，代码许可不覆盖角色素材。上游作者已收到联系请求，公开分发范围待回复确认。
 

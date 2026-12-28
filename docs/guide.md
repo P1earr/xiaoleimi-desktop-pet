@@ -10,7 +10,7 @@
 
 ## 源码版
 
-这是一个面向 Windows 的 Codex 桌面宠物原型。Python（[python_pet](../python_pet)）负责窗口交互、动画、提醒、Codex 会话和额度查询；界面使用 [PetWindow.xaml](../PetWindow.xaml) 与 [PetQuotaWindow.xaml](../PetQuotaWindow.xaml)，通过 pythonnet 加载 WPF。默认只读监听本机 Codex 会话，源码版还可选用项目 Hook。本项目是个人原型，不是 OpenAI 官方产品。
+这是一个面向 Windows 的 Codex 桌面宠物原型。Python（[python_pet](../python_pet)）负责窗口交互、动画、提醒、Codex 会话和额度查询；界面使用 [PetWindow.xaml](../ui/PetWindow.xaml) 与 [PetQuotaWindow.xaml](../ui/PetQuotaWindow.xaml)，通过 pythonnet 加载 WPF。默认只读监听本机 Codex 会话，源码版还可选用项目 Hook。本项目是个人原型，不是 OpenAI 官方产品。
 
 ## 环境要求
 
@@ -24,10 +24,10 @@
 ## 快速开始
 
 1. 把整个项目目录复制到本机；下面的命令都在直接包含 `Start-Pet.cmd` 的目录执行。
-2. 双击 [Start-Pet.cmd](../Start-Pet.cmd)（[Start-Pet-Python.cmd](../Start-Pet-Python.cmd) 是同一个入口）。首次启动会创建 `.pet-venv` 并安装依赖，随后桌宠出现在 Windows 桌面的右下角。
+2. 双击 [Start-Pet.cmd](../Start-Pet.cmd)。首次启动会创建 `.pet-venv` 并安装依赖，随后桌宠出现在 Windows 桌面的右下角。
 3. 按下面[「连接自己的 Codex」](#连接自己的-codex)检查连接。
 
-双击 [重启桌宠.exe](../重启桌宠.exe) 可以启动桌宠或请求已运行的 Python 桌宠重启。仍有任务在运行时会提示稍后重启，存在未发送草稿时会询问。它只是调用 `Start-Pet.cmd --restart` 的重启辅助工具，不是打包后的桌宠本体。若运行的是迁移前的桌宠，先从托盘退出，再用新入口启动。
+在项目目录运行 `Start-Pet.cmd --restart` 可以请求重启。
 
 ### 自检与排查
 
@@ -109,9 +109,7 @@ Codex 的 Hook 格式与内部 SQLite 表结构可能随版本变化；升级 Co
 - [python_pet](../python_pet)：当前正式实现，入口为 `python_pet.wpf`。
 - [assets](../assets)：运行时动画帧与光标。
 - [.codex](../.codex)：Codex Hook 配置和 PowerShell 启动脚本。
-- [DesktopPet.ps1](../DesktopPet.ps1) 等 PowerShell/C# 文件：迁移前的旧版实现，不参与当前启动。
-- [python_pet/qt_prototype.py](../python_pet/qt_prototype.py)：PySide6 实验原型，不参与当前启动。
-- `Q版蕾米/`、`bailong-desktop-pet-main/`：参考素材与第三方参考源码，不参与当前运行。
+- [ui](../ui) 存放三个 WPF 界面文件。
 
 ## 参考文档
 

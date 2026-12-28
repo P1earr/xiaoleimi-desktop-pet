@@ -25,8 +25,8 @@ Get-ChildItem .pet-venv/Lib/site-packages | Where-Object Name -Match '^(cffi|_cf
 Copy-Item assets -Destination .build/app -Recurse -Force
 Copy-Item packaging/remielle -Destination .build/app -Recurse -Force
 Copy-Item ASSET-USAGE.md -Destination .build/app -Force
-Copy-Item Pet*.xaml -Destination .build/app -Force
-Copy-Item python_pet/*.py,python_pet/*.sql -Destination .build/app/python_pet -Exclude qt_prototype.py
+Copy-Item ui -Destination .build/app -Recurse -Force
+Copy-Item python_pet/*.py,python_pet/*.sql -Destination .build/app/python_pet
 & .pet-venv/Scripts/python.exe -m packaging.convert
 if($LASTEXITCODE){throw 'Sprite conversion'}
 & "$env:windir/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /win32icon:.build\app\assets\leimi.ico /out:.build\app\XiaoLeimi.exe packaging\Launcher.cs

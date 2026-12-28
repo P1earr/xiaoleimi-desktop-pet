@@ -8,3 +8,22 @@ __pycache__/
 
 /.build/
 /release/
+
+# Local reference files and retired implementations
+/DesktopPet.ps1
+/PetAppServer.ps1
+/PetDesktopActivity.cs
+/PetDesktopActivity.ps1
+/PetPlacement.ps1
+/PetScreen.cs
+/PetUtilities.ps1
+/Read-PetQuota.ps1
+/RestartPet.cs
+/Start-Pet-Python.cmd
+/Start-PetTurn.ps1
+/look32-preview.png
+/requirements-pet.txt
+/重启桌宠.exe
+/python_pet/qt_prototype.py
+/.codex/hooks/PetState.ps1
+/Q版蕾米

@@ -71,7 +71,7 @@ def run(project=PROJECT, verify=False, restart=False, startup=False):
                     return
                 MessageBox.Show("这个项目已有桌宠运行。请先保存草稿并退出当前桌宠。", "小蕾米")
                 return
-            window = XamlReader.Parse((project / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
+            window = XamlReader.Parse((project / "ui" / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
             pet = DesktopPet(project, window)
             codex.state.mkdir(parents=True, exist_ok=True)
             write_json(owner_path, {"pid": os.getpid()})

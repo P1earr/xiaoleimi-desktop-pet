@@ -1356,7 +1356,7 @@ class DesktopPet:
         if self.edge is not None and not (perch or gallery or connection):
             return
         if not self.size_window:
-            self.size_window = XamlReader.Parse((self.project / "PetSizeWindow.xaml").read_text(encoding="utf-8-sig"))
+            self.size_window = XamlReader.Parse((self.project / "ui" / "PetSizeWindow.xaml").read_text(encoding="utf-8-sig"))
             self.size_slider = self.size_window.FindName("SizeSlider")
             self.size_value = self.size_window.FindName("SizeValue")
             self.size_slider.ValueChanged += self.size_slider_changed
@@ -2187,7 +2187,7 @@ class DesktopPet:
 
     def prepare_quota(self):
         if not self.quota_window:
-            self.quota_window = XamlReader.Parse((self.project / "PetQuotaWindow.xaml").read_text(encoding="utf-8-sig"))
+            self.quota_window = XamlReader.Parse((self.project / "ui" / "PetQuotaWindow.xaml").read_text(encoding="utf-8-sig"))
             for name in ("ReminderGlass", "ReminderRim", "ReminderHighlight", "DockAction"):
                 self.quota_window.Resources[name] = self.window.FindResource(name)
             self.quota_title = self.quota_window.FindName("QuotaTitle")

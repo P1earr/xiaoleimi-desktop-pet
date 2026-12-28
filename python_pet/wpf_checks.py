@@ -362,7 +362,7 @@ def verify_edges(pet):
 
 
 def verify_controller(project):
-    window = XamlReader.Parse((project / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
+    window = XamlReader.Parse((project / "ui" / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
     pet = DesktopPet(project, window)
     with TemporaryDirectory(prefix="leimi-wpf-check-") as temp:
         temp = Path(temp)
@@ -979,7 +979,7 @@ def verify_controller(project):
         ("left", 1, primary.left + 120, primary.top + 260),
         ("right", -1, primary.right - 120, primary.top + 260),
     ):
-        window = XamlReader.Parse((project / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
+        window = XamlReader.Parse((project / "ui" / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
         pet = DesktopPet(project, window)
         window.Opacity = 0
         with TemporaryDirectory(prefix="leimi-wpf-placement-") as temp:
@@ -1005,7 +1005,7 @@ def verify_controller(project):
                 window.Close()
     print("Saved placement and dock side restored on window load passed.")
 
-    window = XamlReader.Parse((project / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
+    window = XamlReader.Parse((project / "ui" / "PetWindow.xaml").read_text(encoding="utf-8-sig"))
     pet = DesktopPet(project, window)
     window.Opacity = 0
     with TemporaryDirectory(prefix="leimi-wpf-restart-") as temp:
