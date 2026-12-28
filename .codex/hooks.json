@@ -1,0 +1,71 @@
+{
+  "description": "Send this project's Codex task status to the Windows desktop pet",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -Command \"[Console]::OutputEncoding = [Text.Encoding]::UTF8; & (Join-Path (git rev-parse --show-toplevel) '.codex/hooks/Publish-PetEvent.ps1')\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

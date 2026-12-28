@@ -1,0 +1,45 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Codex 额度"
+ Width="316" MinWidth="316" MaxWidth="316" SizeToContent="Height" ShowActivated="False" WindowStartupLocation="CenterScreen"
+ WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+ AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI, Microsoft YaHei"
+ Language="zh-CN" TextOptions.TextFormattingMode="Display" Foreground="#222222">
+ <Border Margin="16,12,16,18" CornerRadius="25" Background="{DynamicResource ReminderGlass}"
+         BorderBrush="{DynamicResource ReminderRim}" BorderThickness="1">
+  <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity=".15" Color="#282828"/></Border.Effect>
+  <Grid>
+   <Border CornerRadius="24" Background="{DynamicResource ReminderHighlight}" IsHitTestVisible="False"/>
+   <StackPanel Margin="16,7,16,12">
+    <DockPanel Margin="0,0,-8,0">
+     <Button x:Name="CloseQuota" DockPanel.Dock="Right" Style="{DynamicResource DockAction}" ToolTip="关闭" AutomationProperties.Name="关闭额度">
+      <Path Data="M1,1 L11,11 M11,1 L1,11" Stroke="#555" StrokeThickness="1.45"/>
+     </Button>
+     <Button x:Name="RefreshQuota" DockPanel.Dock="Right" Style="{DynamicResource DockAction}" ToolTip="刷新额度" AutomationProperties.Name="刷新额度">
+      <Path Data="M13,6 A6,6 0 1 0 13,9 M13,1 L13,6 8,6" Stroke="#555" StrokeThickness="1.45" StrokeLineJoin="Round"/>
+     </Button>
+     <TextBlock x:Name="QuotaTitle" Text="Codex 额度" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <ItemsControl x:Name="QuotaRows">
+      <ItemsControl.ItemTemplate><DataTemplate>
+       <StackPanel Margin="0,5,0,6">
+        <DockPanel>
+         <TextBlock DockPanel.Dock="Right" Text="{Binding Remaining}" FontWeight="SemiBold" FontSize="13" Foreground="{Binding Tone}"/>
+         <TextBlock DockPanel.Dock="Left" Text="{Binding Title}" MaxWidth="103" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" FontSize="13"/>
+         <TextBlock Text="{Binding Reset}" Foreground="#727272" FontSize="11" VerticalAlignment="Center" Margin="7,1,4,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Reset}"/>
+        </DockPanel>
+        <Grid Height="4" Margin="0,6,0,0">
+         <Border Background="#14000000" CornerRadius="2"/>
+         <Border Background="{Binding Tone}" CornerRadius="2">
+          <Border.RenderTransform><ScaleTransform ScaleX="{Binding Fraction}"/></Border.RenderTransform>
+         </Border>
+        </Grid>
+       </StackPanel>
+      </DataTemplate></ItemsControl.ItemTemplate>
+     </ItemsControl>
+    </ScrollViewer>
+    <TextBlock x:Name="QuotaStatus" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="#707070" FontSize="11"/>
+   </StackPanel>
+  </Grid>
+ </Border>
+</Window>

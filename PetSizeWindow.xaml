@@ -1,0 +1,159 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="角色大小" Width="356" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI, Microsoft YaHei" Language="zh-CN"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <!-- Same glass, rim, highlight and shadow parameters as the reminder tiles. -->
+    <LinearGradientBrush x:Key="ReminderGlass" StartPoint="0,0" EndPoint=".18,1">
+      <GradientStop Color="#E5FFFFFF" Offset="0"/>
+      <GradientStop Color="#D5FFFFFF" Offset=".46"/>
+      <GradientStop Color="#CDF8F8F8" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ReminderRim" StartPoint="0,0" EndPoint=".2,1">
+      <GradientStop Color="#F1FFFFFF" Offset="0"/>
+      <GradientStop Color="#8CFFFFFF" Offset=".48"/>
+      <GradientStop Color="#27888888" Offset="1"/>
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="ReminderHighlight" Center=".2,0" GradientOrigin=".18,0" RadiusX=".85" RadiusY="1">
+      <GradientStop Color="#60FFFFFF" Offset="0"/>
+      <GradientStop Color="#18FFFFFF" Offset=".55"/>
+      <GradientStop Color="#00FFFFFF" Offset="1"/>
+    </RadialGradientBrush>
+    <Style x:Key="SizeSlider" TargetType="Slider">
+      <Setter Property="Height" Value="18"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Background="Transparent" SnapsToDevicePixels="True">
+              <Track x:Name="PART_Track" Height="18" VerticalAlignment="Center"
+                     Orientation="{TemplateBinding Orientation}"
+                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="#235D98" Height="4" CornerRadius="2" VerticalAlignment="Center"/>
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="#E4E5E7" Height="4" CornerRadius="2" VerticalAlignment="Center"/>
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="14" Height="14" Focusable="False">
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="ThumbSurface" Background="White" CornerRadius="7"
+                                BorderBrush="#235D98" BorderThickness="2">
+                          <Border.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity=".16"/></Border.Effect>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ThumbSurface" Property="Background" Value="#F3F8FF"/>
+                          </Trigger>
+                          <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="ThumbSurface" Property="Background" Value="#E3EFFC"/>
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SizeAction" TargetType="Button">
+      <Setter Property="Height" Value="19"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#242424"/>
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" Background="#19000000" BorderBrush="Transparent" BorderThickness="1"
+                    CornerRadius="10" Padding="8,1,8,2">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Surface" Property="Background" Value="#2B000000"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Surface" Property="Background" Value="#38000000"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SizeClose" TargetType="Button">
+      <Setter Property="Width" Value="19"/>
+      <Setter Property="Height" Value="19"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Surface" CornerRadius="10" Background="#FCFFFFFF">
+              <Path Width="8" Height="8" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Stroke="#202020" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    Data="M 1,1 L 7,7 M 1,7 L 7,1"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Surface" Property="Background" Value="#EEEEEE"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Border Margin="14" CornerRadius="25" Background="{StaticResource ReminderGlass}"
+          BorderBrush="{StaticResource ReminderRim}" BorderThickness="1">
+    <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity=".15" Color="#282828"/></Border.Effect>
+    <Grid>
+      <Border CornerRadius="24" IsHitTestVisible="False" Background="{StaticResource ReminderHighlight}"/>
+      <StackPanel Margin="16,10,16,11">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="角色大小" FontSize="13" FontWeight="Bold" Foreground="#181818" VerticalAlignment="Center"/>
+          <TextBlock x:Name="SizeValue" Grid.Column="1" Margin="8,0,0,0" Text="100%" FontSize="13"
+                     FontWeight="Bold" Foreground="#235D98" VerticalAlignment="Center"/>
+          <Button x:Name="ResetSize" Grid.Column="2" Content="重置" Style="{StaticResource SizeAction}"
+                  ToolTip="恢复默认大小（100%）"/>
+          <Button x:Name="CloseSize" Grid.Column="3" Margin="7,0,0,0" Style="{StaticResource SizeClose}"
+                  ToolTip="收起" AutomationProperties.Name="关闭大小设置"/>
+        </Grid>
+        <Slider x:Name="SizeSlider" Margin="0,6,0,0" Minimum="80" Maximum="160" Value="100"
+                TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                IsMoveToPointEnabled="True" Style="{StaticResource SizeSlider}"
+                AutomationProperties.Name="角色大小"/>
+        <DockPanel Margin="0,1,0,0" LastChildFill="False">
+          <TextBlock DockPanel.Dock="Left" Text="80%" FontSize="11" Foreground="#808080"/>
+          <TextBlock DockPanel.Dock="Right" Text="160%" FontSize="11" Foreground="#808080"/>
+        </DockPanel>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

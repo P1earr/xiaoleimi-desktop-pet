@@ -1,0 +1,2 @@
+pythonnet==3.2.1
+pycaw==20260927

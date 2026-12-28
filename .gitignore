@@ -1,0 +1,7 @@
+.pet-venv/
+__pycache__/
+/bailong-desktop-pet-main/
+*.log
+.env
+.env.*
+*.pyc
