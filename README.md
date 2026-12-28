@@ -1,100 +1,46 @@
-# 小蕾米 Codex 桌宠
+# 小蕾米 · XiaoLeimi
 
-这是一个面向 Windows 的 Codex 桌面宠物原型。Python（[python_pet](python_pet)）负责窗口交互、动画、提醒、Codex 会话和额度查询；界面使用 [PetWindow.xaml](PetWindow.xaml) 与 [PetQuotaWindow.xaml](PetQuotaWindow.xaml)，通过 pythonnet 加载 WPF。Codex 的任务事件由项目里的 Hook 交给 Python 处理。本项目是个人原型，不是 OpenAI 官方产品。
+一只陪你写代码的 Windows 桌宠。Codex 工作时，她会低头写字。任务完成时，她会开心地跳起来，点一下未读气泡就能回到对应会话。
 
-## 环境要求
+**Windows 10 / 11 x64 · 1.0.1 · 非商业同人项目**
 
-- Windows 10/11 x64。
-- 64 位 Python 3.11 或更新版本，`python` 命令在 PATH 中可用（首次启动用它创建 `.pet-venv`）。
-- Git for Windows。Hook 命令通过 `git rev-parse --show-toplevel` 定位项目根目录。
-- 本机已安装并登录自己的 Codex 桌面版。
-- 小蕾米精灵图：默认读取 `%USERPROFILE%\.codex\pets\xiaolemi\spritesheet.webp`；设置了 `CODEX_HOME` 时读取 `%CODEX_HOME%\pets\xiaolemi\spritesheet.webp`。精灵图不在仓库里，需要自己准备。
-- 首次启动需要联网，用 pip 把 `pythonnet==3.2.1` 安装到 `.pet-venv`。
+[下载安装](#下载安装) · [连接-codex](#连接-codex) · [使用与开发指南](docs/guide.md) · [项目清单](PROJECT.md) · [素材来源与改动](ASSET-USAGE.md)
 
-## 快速开始
+## 动作预览
 
-1. 把整个项目目录复制到本机；下面的命令都在直接包含 `Start-Pet.cmd` 的目录执行。
-2. 双击 [Start-Pet.cmd](Start-Pet.cmd)（[Start-Pet-Python.cmd](Start-Pet-Python.cmd) 是同一个入口）。首次启动会创建 `.pet-venv` 并安装依赖，随后桌宠出现在 Windows 桌面的右下角。
-3. 按下面[「连接自己的 Codex」](#连接自己的-codex)审核并信任 Hook。
+| 拖动跑步 | Codex 写字 | 任务完成 |
+| :---: | :---: | :---: |
+| ![向右跑步](docs/animations/running.gif) | ![低头写字](docs/animations/writing.gif) | ![开心跳跃](docs/animations/completion.gif) |
+| **听音乐** | **窗口栖息** | **打瞌睡** |
+| ![戴耳机摇头](docs/animations/listening.gif) | ![坐在窗口边晃脚](docs/animations/perch.gif) | ![睡着后轻轻呼吸](docs/animations/nap.gif) |
 
-双击 [重启桌宠.exe](重启桌宠.exe) 可以启动桌宠或请求已运行的 Python 桌宠重启。仍有任务在运行时会提示稍后重启，存在未发送草稿时会询问。它只是调用 `Start-Pet.cmd --restart` 的重启辅助工具，不是打包后的桌宠本体。若运行的是迁移前的桌宠，先从托盘退出，再用新入口启动。
+## 功能介绍
 
-### 自检与排查
+- **Codex 联动**　监听本机多个工作区的任务，查看进度和未读结果，发送消息、续聊或查额度。
+- **鼠标互动**　靠近时她会用 32 个方向跟随指针。点击角色可以摸头，左右移动时她会跟着蹭手。
+- **窗口与屏幕边缘**　拖到窗口顶部附近松手，她会跳上去，随窗口移动。拖到屏幕左右边缘，她会藏起来，双击就能跳出。
+- **日常陪伴**　闲置五分钟后打瞌睡。开启网易云联动后，播放音乐时会戴上耳机。
+- **右键菜单**　调整大小、吸附范围、跟随最近点击的窗口和开机自启，也能打开动画图鉴。
 
-在项目目录打开终端执行：
+## 下载安装
 
-```powershell
-Start-Pet.cmd --verify
-```
+先登录有本仓库访问权限的 GitHub 账号。两种版本都自带 Python 和动画素材。已有桌宠在运行时，先从系统托盘退出。
 
-它会先运行后台逻辑检查，再检查 WPF 控件、动画、定位、提醒、额度、全屏、重启请求和 Codex 后台逻辑。如果启动失败或窗口一闪而过，可以在前台运行看报错：
+| 下载 | 操作 |
+| --- | --- |
+| [安装版 EXE](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/XiaoLeimi-1.0.1-Setup.exe) | 在文件页点击下载图标，双击安装。默认安装到 `%LOCALAPPDATA%\Programs\XiaoLeimi`，可在 Windows 已安装的应用中卸载。 |
+| [便携版 ZIP](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/XiaoLeimi-1.0.1-Portable.zip) | 下载后完整解压到一个文件夹，双击 `XiaoLeimi.exe`。移动目录前先关闭开机自启。 |
 
-```powershell
-.\.pet-venv\Scripts\python.exe -m python_pet.wpf
-```
+[SHA-256 校验值](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/SHA256SUMS.txt) · [使用说明](packaging/使用说明.txt)
 
-## 动画与交互
+## 连接 Codex
 
-角色使用本机的「小蕾米」，从 `~/.codex/pets/xiaolemi/spritesheet.webp` 读取基础动画帧。待机时呼吸和眨眼。鼠标进入角色周围约 200 个逻辑像素时，她会用 32 个朝向看向光标；朝向切换共用固定坐姿，头部按统一尺寸显示，转向过渡约 0.35 秒。指针落到角色身上时，她会停住当前姿势并轻轻放大 5.5%，移开后缩回原尺寸并继续跟随，不会在悬停时跳起。拖动时朝移动方向播放动画。
+1. 在 Windows 版 Codex 登录自己的 ChatGPT 账号，完成一次本地对话。
+2. 右键小蕾米，选择「Codex 连接」，点击重新检测，查看登录、会话读取和额度状态。
+3. 在 Codex 里发一条任务，观察写字动画和完成提醒。点击未读气泡打开会话，权限请求在 Codex 内处理。
 
-右键菜单里的「调整大小」会弹出一张与提醒气泡同风格的紧凑磨砂玻璃卡片：拖动滑条即可把角色大小调成 **80%～160%**，精确到 **1%**（例如 131%），旁边的百分比实时显示当前大小；点「重置」回到 100%，点右上角「×」或按 `Esc` 收起。也可以把鼠标放在角色上直接用**滚轮**调整，每次增减 1%。选择会保存到状态目录的 `settings.json`，下次启动继续沿用。角色以底部中心为锚点缩放，调大后会向上、向两侧展开并自动留在屏幕工作区内。贴边隐藏期间菜单暂不显示「调整大小」，跳出后可继续调整。
+只想体验桌宠时可以直接启动。遇到连接问题或需要从源码运行，请看[使用与开发指南](docs/guide.md)。
 
-左键单击角色会打开当前 Codex 会话（没有时打开 Codex 桌面端），同时开始摸头互动：手套会摸头，身体随指针轻轻摆动。摸头期间再次点击会结束这次互动。摸头自然结束时约有 50% 概率触发开心跳跃，即使鼠标已经移开也会保留这次概率；底部小白条只在鼠标靠近角色或工具条时展开。右键角色可以查看提醒、查看 Codex 额度、隐藏到系统托盘或关闭桌宠。透明留白可点到后面的窗口。
+## 素材与致谢
 
-只要本机 Codex 里有任意普通会话正在工作，她就会播放写字动画：循环 64 帧奋笔疾书；该任务完成时接 32 帧收笔，然后进入完成庆祝。是否写字取决于所有本机会话的工作状态，不受当前提醒卡片影响。完成后会弹出带有未读会话数的提示气泡。
-
-将小蕾米拖到桌面工作区的左边缘或右边缘松手，她会收起翅膀藏到边上。把鼠标移到露出的发梢或小手上，她会探头，移开就会缩回。如果松手时鼠标还在小手上，先移开再移回来。按住上下拖动可以沿边移动，松手后保持吸附。双击小蕾米，或向桌面内侧拖动约 14 个逻辑像素，她会跳出来。按住不松手可以从上下移动转为向内拉出，再把指针拖回工作区边缘约 12 个逻辑像素内即可重新吸附，跳出途中也能折返。贴边期间暂停悬停放大和 32 向转头，跳出后恢复。右边缘镜像播放 [贴边素材](assets/edge)，原始精灵图保持不变。
-
-小蕾米会记住上次的位置和吸附状态：自由拖动松手、沿边上下调整松手、修改大小或退出时保存到状态目录的 `settings.json`（`placement` 字段）。下次启动会回到上次所在显示器的工作区和位置；如果上次是贴在左边缘或右边缘，启动后直接保持收起的贴边姿势，鼠标移到露出的发梢或小手上就会探头。显示器布局或分辨率变化时，会按保存的工作区偏移夹回最近的可用工作区，不会跑到屏幕外。
-
-## 连接自己的 Codex
-
-1. 在 Codex 桌面版打开这个项目（直接包含 `.codex` 的目录），创建一条本地会话。确认项目在 Codex 中受信任。
-2. 在输入框选择「Review hooks」，或打开 **Settings → Hooks**，审核并信任本项目 [`.codex/hooks.json`](.codex/hooks.json) 中的桌宠 Hook。已有会话未看到新增 Hook 时，在这个项目中新建会话再试。桌面版没有审核入口时，在项目目录运行 `codex`，使用 `/hooks` 审核。
-3. 发送一个任务。桌宠会显示「工作中」。Codex 发起 Hook 支持的权限审批时会显示「等待审批」，回合结束时会显示「已完成」。点气泡打开该本地会话，并在 Codex 界面处理审批。有多条提醒时，右键角色可以查看其他提醒。桌宠会核实会话已保存在本机，临时回合不会出现在提醒里。
-
-桌宠通过三条本机通道连接 Codex，项目里不保存任何账号密码或 API Key：
-
-- **Hook 事件**：[.codex/hooks.json](.codex/hooks.json) 订阅 `UserPromptSubmit`、`PermissionRequest`、`PreModelRequest`、`PreToolUse`、`Stop` 和 `Interrupt`。命令经 [Publish-PetEvent.ps1](.codex/hooks/Publish-PetEvent.ps1) 交给 `python_pet.worker hook`，写入会话状态文件。
-- **只读会话数据**：通过 Codex 自己的 SQLite 数据库读取本机普通会话的活动、进度和回复摘要，包括其他工作区的对话；后台子任务不计入。它不会修改 Codex 的聊天记录。
-- **App Server 子进程**：从桌宠发消息、续聊、停止任务或查询额度时，启动本机的 `codex.exe app-server`，使用你已登录的 Codex 账号。额度查询只支持 ChatGPT 登录类型的账号。
-
-Codex 的 Hook 格式与内部 SQLite 表结构可能随版本变化；升级 Codex 后如果提醒不出现，先在 Hooks 设置里重新审核新增 Hook，再检查项目自检。
-
-## 提醒、发消息与续聊
-
-收起时显示角色和底下的小白条。鼠标移到角色上会显示新会话和提醒铃铛。蓝色数字是铃铛内的会话数，包含正在运行、等待审批和有未读结果的会话。点铃铛看堆叠预览，再点预览展开会话列表。等待审批和正在运行的任务优先显示。点开已完成的会话会清除它的未读，进行中的任务仍会显示。
-
-提醒展开时，铃铛会换成上箭头，移开鼠标或切换焦点后仍保持展开。再次点箭头可收起。桌宠以只读方式跟踪 Codex 桌面端的本机会话，包括「最近」里的独立聊天，并显示活动类型和 Codex 已生成的进度摘要。
-
-输入后按 Enter 或点发送按钮，桌宠通过本机 Codex App Server 在后台启动当前项目的新会话。铃铛里可查看进度和回复摘要，任务结束后点击提醒可打开 Codex 会话。按 Esc 可以收起面板。
-
-点卡片右侧的返回箭头，可以在桌宠里继续原会话。续聊在后台提交，回复摘要更新在当前卡片里。已结束的本机会话会开始新一轮，桌宠启动且仍在运行的任务会接收跟进消息，也可以用「停止」中断。桌宠使用本地 App Server 的非交互审批策略。正在其他 Codex 窗口运行或等待审批的任务，可在当前回合结束后从桌宠续聊。卡片摘要以纯文本显示。原有的卡片正文点击仍会打开 Codex 会话。
-
-## 布局、提醒与状态
-
-角色和一级工具条始终留在屏幕工作区。输入框、任务卡片和展开的提醒在角色位于上半屏时显示在下面，位于下半屏时显示在上面。跨过中线时平滑移动，靠近左右边缘时自动向内靠齐。
-
-系统托盘可显示或隐藏桌宠、打开额度面板和退出。额度面板按需查询当前 Codex 登录账号的剩余比例与重置时间。刷新失败时，只有能确认是当前账号的最近一次结果才会显示，并标为「非实时」。
-
-前台应用进入全屏时，桌宠和弹出的提醒会收起。退出全屏后，桌宠回到原位，前台应用保留焦点。全屏期间仍会更新任务。
-
-`PreToolUse` 把支持的工具区分为搜索、读取、修改文件与执行命令，下一次 `PreModelRequest` 恢复「正在思考」。从桌宠发送的任务也会用 App Server 的活动事件显示进度和流式回复。活动变化只更新气泡内容，未读数仍按会话和回合状态计算。一次审批处理后，下一次 `PreModelRequest` 会恢复工作状态。`Interrupt` 会把被打断的回合标为「已中断」。审批提醒覆盖 Codex 发给 `PermissionRequest` Hook 的请求，「已完成」表示回合结束。
-
-完成提醒在点击后或五分钟后收起。中断记录从提醒列表移除。桌宠缓存中的结束记录保留五分钟，工作和审批状态在一天后过期。
-
-状态保存在 `%LOCALAPPDATA%\CodexDesktopPet` 下，每个项目有独立目录，每条会话保存最近一次状态。记录包含会话 ID、回合 ID、时间、状态、活动类别、本地会话文件路径和简短预览。桌宠窗口、Hook 和已读记录都在本机，不会上传到项目作者的服务器。
-
-## 目录结构
-
-- [python_pet](python_pet)：当前正式实现，入口为 `python_pet.wpf`。
-- [assets](assets)：运行时动画帧与光标。
-- [.codex](.codex)：Codex Hook 配置和 PowerShell 启动脚本。
-- [docs/架构.md](docs/架构.md)：模块职责、调用链、状态文件和开发/打包注意事项。
-- [DesktopPet.ps1](DesktopPet.ps1) 等 PowerShell/C# 文件：迁移前的旧版实现，不参与当前启动。
-- [python_pet/qt_prototype.py](python_pet/qt_prototype.py)：PySide6 实验原型，不参与当前启动。
-- `Q版蕾米/`、`bailong-desktop-pet-main/`：参考素材与第三方参考源码，不参与当前运行。
-
-## 参考文档
-
-[Codex Hooks 官方文档](https://learn.chatgpt.com/docs/hooks) · [Codex 桌面深链接](https://learn.chatgpt.com/docs/app/commands#deep-links)
+基础图集来自 [HanaAyane / 小蕾米](https://github.com/HanaAyane/remielle-codex-pet)，基于《绝区零》公开素材，经人工编辑和 AI 辅助重绘。角色及官方素材相关权利归米哈游及其他权利人。详见[本项目改动记录](ASSET-USAGE.md)、[上游素材说明](packaging/remielle/ASSET-USAGE.md)和[版权声明](packaging/remielle/NOTICE.md)。

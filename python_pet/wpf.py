@@ -45,7 +45,7 @@ def sta(action):
         raise failures[0]
 
 
-def run(project=PROJECT, verify=False, restart=False):
+def run(project=PROJECT, verify=False, restart=False, startup=False):
     load_wpf()
     from System.Windows import MessageBox
     from System.Windows.Markup import XamlReader
@@ -64,6 +64,8 @@ def run(project=PROJECT, verify=False, restart=False):
         owner_path = codex.state / "python-window.json"
         with single_instance(codex.key) as acquired:
             if not acquired:
+                if startup:
+                    return
                 if restart and (pid := read_json(owner_path).get("pid")):
                     write_json(codex.state / "python-restart.json", {"pid": pid, "at": time()})
                     return
@@ -87,8 +89,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", help="Run Windows controls and rendering checks")
     parser.add_argument("--restart", action="store_true", help="Ask the existing Python desktop pet to restart")
+    parser.add_argument("--startup", action="store_true")
     options = parser.parse_args()
-    run(verify=options.verify, restart=options.restart)
+    try:
+        run(verify=options.verify, restart=options.restart, startup=options.startup)
+    except Exception as error:
+        if sys.stderr is not None or options.verify:
+            raise
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, f"小蕾米启动失败，请检查安装文件。\n{error}", "小蕾米", 16)
 
 
 if __name__ == "__main__":

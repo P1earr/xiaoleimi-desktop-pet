@@ -24,19 +24,22 @@ from System.Windows.Controls.Primitives import ButtonBase, CustomPopupPlacementC
 from System.Windows.Forms import ContextMenuStrip, NotifyIcon, ToolStripSeparator
 from System.Windows.Input import Cursor, Cursors, Key, MouseButtonState
 from System.Windows.Markup import XamlReader
-from System.Windows.Media import Brushes, DrawingGroup, DrawingImage, PixelFormats, ScaleTransform
+from System.Windows.Media import Brushes, CompositionTarget, DrawingGroup, DrawingImage, PixelFormats, ScaleTransform
 from System.Windows.Media import RectangleGeometry, SkewTransform, TranslateTransform
 from System.Windows.Media.Animation import DoubleAnimationUsingKeyFrames, KeyTime, LinearDoubleKeyFrame
-from System.Windows.Media.Imaging import FormatConvertedBitmap
+from System.Windows.Media.Imaging import FormatConvertedBitmap, TransformedBitmap
 from System.Windows.Media.Imaging import BitmapCacheOption, BitmapCreateOptions, BitmapDecoder, CroppedBitmap
 from System.Windows.Shapes import Rectangle
-from System.Windows.Threading import DispatcherTimer
+from System import Action
+from System.Windows.Threading import DispatcherTimer, DispatcherPriority
 
 from .animation import Animation, CELL_HEIGHT, CELL_WIDTH, ROWS, ReadingTurn, NEARBY_RADIUS, PointerFilter
 from .codex import Codex, STATUS_LABELS, read_json, thread_id, write_json
 from .windows import cursor_position, foreground_fullscreen, work_area, idle_seconds
 from .wpf_layout import Layout, TOOLBAR_HEIGHT, tween
 from .wpf_pat import HeadPat
+from . import startup as login
+from .perch import DEFAULT_RADIUS, WindowMotion, Perch, title_bar, unchanged_bar, clicked_window, user32
 from .cloud_music import Playback, cloud_music_active, initialize_audio
 from .wpf_music import Listening
 from .quota import crossings, level
@@ -81,7 +84,7 @@ class DragMomentum:
 class QuietIdle:
     """Short gestures that never take ownership of the interaction state."""
     clips = (
-        ((0, 0), (0, 2), (0, 2), (0, 0)),
+        tuple((-52, i) for i in range(120)),
         tuple((-1, i) for i in (0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 1, 0)),
         ((8, 0), (8, 1), (8, 2), (8, 2), (8, 1), (8, 0), (0, 0)),
     )
@@ -99,7 +102,7 @@ class QuietIdle:
             self.sequence += 1
             self.clip = self.clips[choice]
             self.started = now
-            self.period = (.055, .046, .105)[choice]
+            self.period = (.030, .046, .105)[choice]
         i = int((now - self.started) / self.period)
         if i >= len(self.clip):
             self.clip = None
@@ -150,6 +153,16 @@ class QuotaDrained:
         self.layer.Children.Add(self.image)
         ui.Pet.Children.Add(self.layer)
 
+    def load_tiles(self):
+        if not self.tiles:
+            path = self.ui.project / "assets" / "quota-drained.png"
+            sheet = BitmapDecoder.Create(Uri(str(path)), getattr(BitmapCreateOptions, "None"),
+                                         BitmapCacheOption.OnLoad).Frames[0]
+            for i in range(127):
+                tile = CroppedBitmap(sheet, Int32Rect(i % 12 * 256, i // 12 * 256, 256, 256))
+                tile.Freeze()
+                self.tiles.append(tile)
+
     def stop(self):
         if self.started is not None:
             self.started = None
@@ -165,14 +178,7 @@ class QuotaDrained:
             self.stop()
             return False
         if self.started is None:
-            if not self.tiles:
-                path = u.project / "assets" / "quota-drained.png"
-                sheet = BitmapDecoder.Create(Uri(str(path)), getattr(BitmapCreateOptions, "None"),
-                                             BitmapCacheOption.OnLoad).Frames[0]
-                for i in range(127):
-                    tile = CroppedBitmap(sheet, Int32Rect(i % 12 * 256, i // 12 * 256, 256, 256))
-                    tile.Freeze()
-                    self.tiles.append(tile)
+            self.load_tiles()
             u.stop_listening()
             u.nap.stop()
             u.writing.stop()
@@ -648,10 +654,15 @@ def read_frames(path):
         return {}
     if atlas.PixelWidth != 1536 or atlas.PixelHeight not in (1872, 2288):
         return {}
+    # Shared by desktop dragging and the gallery. Rows are right, then left.
+    run_path = Path(__file__).resolve().parents[1] / "assets" / "running.png"
+    running = BitmapDecoder.Create(Uri(str(run_path)), getattr(BitmapCreateOptions, "None"),
+                                   BitmapCacheOption.OnLoad).Frames[0]
     frames = {}
     for row, count in {(row, count) for row, count, _ in ROWS.values()}:
+        sheet, strip = (running, row - 1) if row in (1, 2) else (atlas, row)
         for column in range(count):
-            crop = CroppedBitmap(atlas, Int32Rect(column * CELL_WIDTH, row * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT))
+            crop = CroppedBitmap(sheet, Int32Rect(column * CELL_WIDTH, strip * CELL_HEIGHT, CELL_WIDTH, CELL_HEIGHT))
             crop.Freeze()
             frames[row, column] = crop
     add_look_frames(frames)
@@ -677,6 +688,7 @@ class DesktopPet:
         self.quota_retried = False
         self.quota_hide = self.quota_alert_until = 0
         self.quota_state = None
+        self.connection = ("checking", None)
         self.size_window = self.size_slider = self.size_value = None
         self.size_updating = False
         self.restart_requested = False
@@ -690,12 +702,33 @@ class DesktopPet:
         self.pet_size_scale = ScaleTransform(self.pet_size, self.pet_size)
         self.Pet.RenderTransformOrigin = Point(.5, 1)
         self.Pet.RenderTransform = self.pet_size_scale
-        self.frames = read_frames(self.codex.home / "pets" / "xiaolemi" / "spritesheet.webp")
+        bundled = project / "assets" / "spritesheet.png"
+        self.frames = read_frames(bundled if bundled.is_file() else
+                                  self.codex.home / "pets" / "xiaolemi" / "spritesheet.webp")
+        if self.frames:
+            idle = BitmapDecoder.Create(Uri(str(project / "assets" / "idle.gif")),
+                                        getattr(BitmapCreateOptions, "None"), BitmapCacheOption.OnLoad)
+            for i, frame in enumerate(idle.Frames):
+                frame.Freeze()
+                self.frames[-52, i] = frame
         self.animation = Animation(next_frame=monotonic() + 14)
         self.reading_turn = ReadingTurn()
         self.pointer_filter = PointerFilter()
         self.quiet = QuietIdle()
-        self.music_enabled = read_json(self.codex.state / "settings.json").get("cloudMusic", True)
+        settings = read_json(self.codex.state / "settings.json")
+        self.music_enabled = settings.get("cloudMusic", True)
+        self.perch_enabled = settings.get("windowPerch", True)
+        radius = settings.get("perchRadius", DEFAULT_RADIUS)
+        self.perch_radius = max(10, min(120, radius)) if isinstance(radius, int) else DEFAULT_RADIUS
+        self.motion = WindowMotion(self.queue_follow)
+        self.follow_queued = False
+        self.follow_clicked = settings.get("followClickedWindow", False)
+        self.click_down = False
+        self.pending_window = None
+        self.perch = None
+        self.perch_rendering = False
+        self.perch_check_at = 0
+        self.perch_candidate = self.perch_ignored = None
         self.playback = Playback()
         self.listening = Listening()
         if self.frames:
@@ -816,6 +849,8 @@ class DesktopPet:
 
     def dispose(self):
         self.closing = True
+        self.motion.close()
+        self.stop_perch_render()
         if self.edge:
             self.edge.unsubscribe()
         for timer in (self.status_timer, self.dock_timer, self.animation_timer, self.popup_close_timer, self.popup_select_timer):
@@ -854,12 +889,17 @@ class DesktopPet:
         self.tray_toggle.Click += lambda *_: self.set_hidden(not self.hidden)
         quota = self.tray_menu.Items.Add("查看 Codex 额度")
         quota.Click += lambda *_: self.show_quota()
+        self.tray_start = self.tray_menu.Items.Add("开机自启")
+        self.tray_start.Click += self.toggle_login
+        self.tray_menu.Opening += lambda *_: setattr(self.tray_start, "Checked", login.enabled(self.project))
         self.tray_menu.Items.Add(ToolStripSeparator())
         close = self.tray_menu.Items.Add("退出桌宠")
         close.Click += lambda *_: self.window.Close()
         self.tray = NotifyIcon()
-        self.tray.Icon = SystemIcons.Application
-        self.tray.Text = "Codex 桌宠"
+        from System.Drawing import Icon
+        icon = self.project / "assets" / "leimi.ico"
+        self.tray.Icon = Icon(str(icon)) if icon.exists() else SystemIcons.Application
+        self.tray.Text = "小蕾米 · Codex 桌宠"
         self.tray.ContextMenuStrip = self.tray_menu
         self.tray.DoubleClick += lambda *_: self.set_hidden(False)
         self.tray.Visible = True
@@ -918,6 +958,7 @@ class DesktopPet:
             self.snapshot = self.executor.submit(self.codex.snapshots, False)
         self.update_jobs()
         self.update_quota()
+        self.sync_connection()
         self.update_window()
 
     def read_restart(self):
@@ -939,7 +980,8 @@ class DesktopPet:
         if self.listening.started is not None:
             self.listening.started = None
             self.Sprite.RenderTransform = self.release_offset
-            self.render_frame((0, 0))
+            self.render_frame(self.perch.pose(monotonic(), SystemParameters.ClientAreaAnimation)
+                              if self.perch and self.perch.landed else (0, 0))
 
     def render_frame(self, frame=None):
         frame = frame or self.animation.advance(monotonic())
@@ -953,14 +995,26 @@ class DesktopPet:
             return
         point = cursor_position()
         now = monotonic()
+        if self.perch_enabled and self.follow_clicked:
+            self.observe_click(point, now)
         local = self.Pet.PointFromScreen(Point(point.x, point.y))
         dx = local.X - self.Pet.ActualWidth / 2
         dy = local.Y - self.Pet.ActualHeight * .43
+        if self.perch and not self.drag:
+            if self.perch_rendering and not self.perch.landed:
+                return
+            self.stop_perch_render()
+            if not self.perch.follow(self, now):
+                self.detach_perch()
+            elif not self.perch.landed:
+                self.render_frame(self.perch.pose(now, True))
+                return
+        work_allowed = not self.perch or now >= self.perch.start + self.perch.duration + 3.84
         if self.listening.started is not None and (
             not self.playback.playing or self.drag or self.edge or self.pat.started is not None
-            or self.completion.pending or self.animation.state != "idle"
-            or any(row.status == "working" for row in self.rows)
-            or dx*dx + dy*dy <= NEARBY_RADIUS**2 or not SystemParameters.ClientAreaAnimation
+            or self.completion.pending or self.drained.pending or not SystemParameters.ClientAreaAnimation
+            or (work_allowed and any(row.status == "working" for row in self.rows))
+            or (not self.perch and (self.animation.state != "idle" or dx*dx + dy*dy <= NEARBY_RADIUS**2))
         ):
             self.stop_listening()
         petting = self.pat.started is not None
@@ -980,7 +1034,8 @@ class DesktopPet:
             return
         if not petting and self.nap.tick(now, dx, dy):
             return
-        if self.writing.tick(now):
+        # Give a new landing two full rocking cycles before normal work resumes.
+        if work_allowed and self.writing.tick(now):
             return
         if now >= self.landing_until and self.completion.tick(now, pat_finished=pat_finished):
             return
@@ -988,6 +1043,14 @@ class DesktopPet:
             self.edge.tick(point, monotonic())
             return
         if monotonic() < self.landing_until:
+            return
+        if self.perch:
+            if self.music_enabled and self.playback.playing and not self.drag and SystemParameters.ClientAreaAnimation:
+                if self.listening.started is None:
+                    self.Sprite.RenderTransform = self.listening.scale
+                self.render_frame(self.listening.pose(now))
+            else:
+                self.render_frame(self.perch.pose(now, SystemParameters.ClientAreaAnimation))
             return
         if self.pulled_from_edge and self.drag and self.animation.state in ("left", "right"):
             now = monotonic()
@@ -1046,6 +1109,7 @@ class DesktopPet:
 
     def tick_dock(self, *_):
         if self.window.IsVisible:
+            self.check_perch(monotonic())
             self.update_dock()
 
     def mouse_enter(self, *_):
@@ -1126,8 +1190,16 @@ class DesktopPet:
         if self.pat.started is not None:
             self.pat.stop()
             self.Pet.Cursor = self.grab_cursor
+        if not self.animation.dragging:
+            self.perch_ignored = title_bar(self.perch.hwnd) if self.perch else None
+            if self.perch:
+                self.detach_perch()
         self.animation.dragging = True
         threshold = 3 * g.sx if self.pulled_from_edge else 1
+        reversing = ((self.animation.state == "left" and p.x > self.last_drag_x) or
+                     (self.animation.state == "right" and p.x < self.last_drag_x))
+        if reversing and not self.pulled_from_edge:
+            threshold = 6 * g.sx
         if abs(p.x - self.last_drag_x) > threshold:
             now = monotonic()
             self.landing_until = 0
@@ -1154,6 +1226,10 @@ class DesktopPet:
                 self.animation.set_state(self.animation.rest, monotonic())
                 self.edge = EdgePlayer(self, g, side, monotonic())
                 self.update_dock()
+        if (self.animation.dragging and not self.edge and self.perch_enabled
+                and (g := self.layout.geometry())
+                and min(g.x - g.work.left, g.work.right - g.x) > self.layout.side_margin(g) + g.sx):
+            self.try_perch(g, monotonic(), cursor_position())
         self.Pet.ReleaseMouseCapture()
         if clicked:
             if self.pat_click:
@@ -1276,8 +1352,8 @@ class DesktopPet:
         self.adjust_pet_size(1 if event.Delta > 0 else -1)
         event.Handled = True
 
-    def show_size_window(self):
-        if self.edge is not None:
+    def show_size_window(self, *, perch=False, gallery=False, connection=False):
+        if self.edge is not None and not (perch or gallery or connection):
             return
         if not self.size_window:
             self.size_window = XamlReader.Parse((self.project / "PetSizeWindow.xaml").read_text(encoding="utf-8-sig"))
@@ -1288,13 +1364,82 @@ class DesktopPet:
             self.size_window.FindName("CloseSize").Click += lambda *_: self.size_window.Hide()
             self.size_window.PreviewKeyDown += lambda _, event: self.size_window.Hide() if event.Key == Key.Escape else None
             self.size_window.Closing += self.size_closing
+            self.size_window.FindName("CloseConnection").Click += lambda *_: self.size_window.Hide()
+            self.size_window.FindName("RefreshConnection").Click += self.check_connection
+            self.size_window.FindName("LaunchCodex").Click += lambda *_: self.open_desktop()
+            self.size_window.FindName("OpenWorkspace").Click += self.open_workspace
+            self.size_window.FindName("ClosePerch").Click += lambda *_: self.size_window.Hide()
+            self.perch_switch = self.size_window.FindName("PerchEnabled")
+            self.follow_switch = self.size_window.FindName("FollowClicked")
+            self.perch_slider = self.size_window.FindName("PerchRange")
+            self.perch_switch.IsChecked = self.perch_enabled
+            self.follow_switch.IsChecked = self.follow_clicked
+            self.perch_slider.Value = self.perch_radius
+            self.perch_switch.Click += self.change_perch
+            self.follow_switch.Click += self.change_perch
+            self.perch_slider.ValueChanged += self.change_perch
+            self.size_window.SizeChanged += lambda *_: self.layout.move_size()
+        self.size_window.FindName("GalleryPanel").Visibility = VIS if gallery else OFF
+        if gallery:
+            if not hasattr(self, "gallery"):
+                from .wpf_gallery import Gallery
+                self.gallery = Gallery(self, interval)
+            self.gallery.start()
+        self.size_window.Title = "Codex 连接" if connection else "动画图鉴" if gallery else "自动吸附" if perch else "角色大小"
+        self.size_window.FindName("ConnectionPanel").Visibility = VIS if connection else OFF
+        self.size_window.Width = 292 if perch else 356
+        self.size_window.FindName("SizePanel").Visibility = OFF if perch or gallery or connection else VIS
+        self.size_window.FindName("PerchPanel").Visibility = VIS if perch else OFF
+        self.sync_perch_options()
         self.sync_size_window()
         if not self.size_window.IsVisible:
             self.size_window.Show()
         self.layout.update()
         self.layout.move_size()
         self.size_window.Activate()
-        self.size_slider.Focus()
+        if connection:
+            self.check_connection()
+        else:
+            (self.gallery.list if gallery else self.perch_slider if perch else self.size_slider).Focus()
+
+    def open_workspace(self, *_):
+        try:
+            self.codex.workspace.mkdir(parents=True, exist_ok=True)
+            os.startfile(str(self.codex.workspace))
+        except OSError:
+            self.size_window.FindName("ConnectionTip").Text = "无法打开新会话目录，请检查文件夹权限。"
+
+    def check_connection(self, *_):
+        self.connection = ("checking", None)
+        self.refresh_quota(automatic=True)
+        self.sync_connection()
+
+    def sync_connection(self):
+        w = self.size_window
+        if not w or not w.IsVisible or w.Title != "Codex 连接":
+            return
+        status, stage = self.connection
+        db = self.codex.db_status
+        ok = status in ("live", "empty", "stale") or stage == "limits"
+        pending = status == "checking"
+        login_text = "已登录 ChatGPT" if ok else "检测中…" if pending else "请登录 ChatGPT" if status == "login" else "未连接"
+        limit_text = {"live": "可用", "checking": "检测中…", "stale": "仅缓存", "empty": "未返回额度"}.get(status, "不可用")
+        w.FindName("LoginState").Text = login_text
+        w.FindName("SessionState").Text = {"checking": "检测中…", "ready": "可读取本机会话",
+            "missing": "未找到桌面会话库", "incompatible": "会话库版本不兼容"}.get(db, "暂时无法读取")
+        w.FindName("LimitState").Text = limit_text
+        w.FindName("RefreshConnection").IsEnabled = not pending
+        if pending:
+            tip = "正在检测本机 Codex，无需输入密码或密钥。"
+        elif not ok:
+            tip = "请安装并打开 Windows 版 Codex，用自己的 ChatGPT 账号登录，再点重新检测。"
+        elif db != "ready":
+            tip = "请在 Codex 桌面版创建一次会话。若仍不可用，请检查 CODEX_HOME 和客户端版本。"
+        elif status != "live":
+            tip = "账号已连接，额度暂不可用。请检查网络和账号套餐。"
+        else:
+            tip = "使用当前 Windows 用户的 Codex。需审批的操作请在 Codex 中处理。"
+        w.FindName("ConnectionTip").Text = tip
 
     def size_slider_changed(self, sender, _):
         if not self.size_updating:
@@ -1329,7 +1474,8 @@ class DesktopPet:
         return False
 
     def update_dock(self):
-        interacting = self.edge is not None or self.pat.started is not None
+        resting = self.perch and (not self.perch.landed or not self.near_dock())
+        interacting = self.edge is not None or self.pat.started is not None or resting
         self.Dock.Visibility = HIDDEN if interacting and not self.mode and not self.ReminderPopup.IsOpen else VIS
         show = self.Dock.Visibility != HIDDEN and (self.mode or self.menu.IsOpen or self.ReminderPopup.IsOpen
                                                    or monotonic() < self.dock_until or self.near_dock())
@@ -1850,14 +1996,177 @@ class DesktopPet:
             self.menu_item("暂无任务提醒", None)
         self.menu.Items.Add(Separator())
         self.menu_item("查看 Codex 额度", lambda *_: self.show_quota())
+        self.menu_item("Codex 连接", lambda *_: self.show_size_window(connection=True))
+        self.menu_item("动画图鉴", (lambda *_: self.show_size_window(gallery=True)) if self.frames else None)
+        self.menu_item("自动吸附", lambda *_: self.show_size_window(perch=True))
         self.menu_item("关闭网易云听歌联动" if self.music_enabled else "开启网易云听歌联动",
                        self.toggle_music)
         if self.edge is None:
             self.menu_item("调整大小", lambda *_: self.show_size_window())
+        self.menu_item("关闭开机自启" if login.enabled(self.project) else "开启开机自启", self.toggle_login)
         self.menu_item("隐藏到托盘", lambda *_: self.set_hidden(True))
         self.menu_item("关闭桌宠", lambda *_: self.window.Close())
         self.menu.PlacementTarget = self.Pet
         self.menu.Placement = PlacementMode.MousePoint
+
+    def toggle_login(self, *_):
+        try:
+            login.set_enabled(self.project, not login.enabled(self.project))
+        except (OSError, ValueError) as error:
+            from System.Windows import MessageBox
+            MessageBox.Show(f"无法更改开机自启设置。\n{error}", "小蕾米")
+
+    def observe_click(self, point, now):
+        down = bool(user32.GetAsyncKeyState(1) & 0x8000)
+        if down and not self.click_down:
+            self.pending_window = None if self.drag or self.edge else clicked_window(point)
+        if down:
+            self.click_ready = now + .16
+        self.click_down = down
+
+    def check_perch(self, now):
+        if (not self.perch_enabled or self.edge or self.drag or not self.frames
+                or self.mode or self.menu.IsOpen or self.ReminderPopup.IsOpen
+                or self.pat.started is not None or self.nap.phase or now < self.landing_until
+                or self.completion.pending or self.completion.started is not None
+                or self.drained.pending or self.drained.started is not None
+                or (self.size_window and self.size_window.IsVisible)
+                or (self.quota_window and self.quota_window.IsVisible)):
+            self.perch_candidate = None
+            self.pending_window = None
+            return
+        if self.follow_clicked and self.pending_window:
+            if self.click_down or now < self.click_ready or self.perch_rendering:
+                return
+            clicked, self.pending_window = self.pending_window, None
+            if self.perch and (self.perch.hwnd, self.perch.pid) == clicked:
+                return
+            if g := self.layout.geometry():
+                self.try_perch(g, now, clicked=clicked)
+            return
+        if self.perch:
+            return
+        if now < self.perch_check_at:
+            return
+        self.perch_check_at = now + .045
+        if g := self.layout.geometry():
+            self.try_perch(g, now)
+
+    def try_perch(self, g, now, pointer=None, clicked=None):
+        perch = Perch.attach(g, self.pet_size, pointer, now, SystemParameters.ClientAreaAnimation,
+                             self.perch_radius, clicked)
+        if perch is None:
+            self.perch_candidate = self.perch_ignored = None
+            return
+        key = (perch.hwnd, perch.pid)
+        # Suppress only a snap back onto the same stationary title bar.
+        if self.perch_ignored and not clicked:
+            if key == self.perch_ignored[:2] and unchanged_bar(self.perch_ignored, g):
+                self.perch_candidate = None
+                return
+            self.perch_ignored = None
+        if pointer is None and not clicked and key != self.perch_candidate:
+            self.perch_candidate = key
+            return  # Ignore windows that just sweep past the pet.
+        self.load_perch()
+        self.stop_listening()
+        self.writing.stop()
+        self.body_hover = self.reading_turn.moving = False
+        self.quiet.clip = self.momentum = None
+        self.landing_until = 0
+        self.scale(1, 140)
+        self.perch = perch
+        self.motion.watch(perch.hwnd, perch.pid)
+        self.perch_candidate = self.perch_ignored = None
+        if perch.duration:
+            self.perch_rendering = True
+            CompositionTarget.Rendering += self.render_perch
+
+    def queue_follow(self):
+        # Collapse bursts into one read of the latest bounds before painting.
+        if self.follow_queued or self.closing or not self.perch or not self.perch.landed:
+            return
+        self.follow_queued = True
+        self.window.Dispatcher.BeginInvoke(DispatcherPriority.Render, Action(self.follow_motion))
+
+    def follow_motion(self):
+        try:
+            p = self.perch
+            if p and p.landed and not self.closing and not self.drag and self.window.IsVisible:
+                # The regular animation tick handles layout and detach decisions.
+                p.follow(self, monotonic(), motion=True)
+        finally:
+            self.follow_queued = False
+
+    def stop_perch_render(self):
+        if self.perch_rendering:
+            CompositionTarget.Rendering -= self.render_perch
+            self.perch_rendering = False
+
+    def render_perch(self, *_):
+        perch = self.perch
+        if not perch or perch.landed:
+            self.stop_perch_render()
+            return
+        if self.drag or not self.window.IsVisible:
+            return
+        now = monotonic()
+        # Moving a layered HWND can itself request another render.
+        if perch.last_render is not None and now - perch.last_render < .006:
+            return
+        perch.render_time(now)
+        if not perch.follow(self, now):
+            self.detach_perch()
+            return
+        self.render_frame(perch.pose(now, True))
+        if perch.landed:
+            self.stop_perch_render()
+
+    def load_perch(self):
+        if (-50, 0) in self.frames:
+            return
+        # Remove the baked-in vertical travel from the celebration tiles.
+        # The window supplies the arc. Keep the original takeoff crouch.
+        feet = (304, 304, 304, 303, 304, 290, 274, 262, 252, 246, 243,
+                242, 244, 249, 257, 268, 284, 300, 304, 302, 304)
+        for i, bottom in enumerate(feet):
+            tile = CroppedBitmap(self.completion.frames[i], Int32Rect(20, bottom-201, 200, 208))
+            pose = TransformedBitmap(tile, ScaleTransform(-1, 1))
+            pose.Freeze()
+            self.frames[-51, i] = pose
+        sheet = BitmapDecoder.Create(Uri(str(self.project / "assets" / "perch.png")),
+                                     getattr(BitmapCreateOptions, "None"), BitmapCacheOption.OnLoad).Frames[0]
+        for i in range(48):
+            tile = CroppedBitmap(sheet, Int32Rect(i % 8 * CELL_WIDTH, i // 8 * CELL_HEIGHT,
+                                                 CELL_WIDTH, CELL_HEIGHT))
+            tile.Freeze()
+            self.frames[-50, i] = tile
+
+    def detach_perch(self):
+        self.motion.close()
+        self.stop_perch_render()
+        self.perch = None
+        if self.frame and self.frame[0] in (-50, -51):
+            self.render_frame((0, 0))
+        self.update_dock()
+
+    def sync_perch_options(self):
+        options = self.size_window.FindName("PerchOptions")
+        options.IsEnabled = self.perch_enabled
+        options.Opacity = 1 if self.perch_enabled else .45
+        self.size_window.FindName("PerchValue").Text = f"{self.perch_radius} px"
+
+    def change_perch(self, *_):
+        self.perch_enabled = bool(self.perch_switch.IsChecked)
+        self.follow_clicked = bool(self.follow_switch.IsChecked)
+        self.perch_radius = round(self.perch_slider.Value)
+        self.sync_perch_options()
+        self.pending_window = None
+        self.perch_candidate = self.perch_ignored = None
+        self.update_settings(windowPerch=self.perch_enabled, perchRadius=self.perch_radius,
+                             followClickedWindow=self.follow_clicked)
+        if not self.perch_enabled and self.perch:
+            self.detach_perch()
 
     def toggle_music(self, *_):
         self.stop_listening()
@@ -1874,6 +2183,7 @@ class DesktopPet:
         if action is not None:
             item.Click += action
         self.menu.Items.Add(item)
+        return item
 
     def prepare_quota(self):
         if not self.quota_window:
@@ -1929,6 +2239,7 @@ class DesktopPet:
                 self.quota_status.Text = "查询中断，正在重试…"
             return
         self.quota_due = monotonic() + 30
+        self.connection = ("unavailable", result.get("stage"))
         if self.quota_window:
             self.display_quota(result)
 
@@ -1951,6 +2262,7 @@ class DesktopPet:
             if not result or result.get("status") == "unavailable":
                 self.quota_failure(result or {"status": "unavailable", "stage": "worker"})
                 return
+            self.connection = (result.get("status"), None)
             if self.quota_window:
                 self.display_quota(result)
             if result.get("status") == "live":

@@ -100,6 +100,19 @@ class Codex:
         self.next_prune = 0
         self.read_path = self.state / "read-reminders.json"
         self.sql = Path(__file__).with_name("desktop_activity.sql").read_text(encoding="utf-8")
+        self.db_status = "checking"
+
+    @property
+    def workspace(self):
+        return self.state / "workspace" if (self.project / "XiaoLeimi.exe").is_file() else self.project
+
+    def database(self, stem):
+        candidates = []
+        for path in self.home.glob(f"{stem}_*.sqlite"):
+            version = path.stem[len(stem)+1:]
+            if version.isdecimal() and path.is_file():
+                candidates.append((int(version), path))
+        return max(candidates)[1] if candidates else None
 
     def verified_path(self, session_id, value):
         if isinstance(value, str) and value:
@@ -126,22 +139,34 @@ class Codex:
         return cached
 
     def desktop_rows(self):
-        history = self.home / "thread_history_1.sqlite"
-        index = self.home / "state_5.sqlite"
         try:
+            history = self.database("thread_history")
+            index = self.database("state")
+            if not history or not index:
+                self.db_status = "missing"
+                return []
             with closing(sqlite3.connect(history.absolute().as_uri() + "?mode=ro", uri=True, timeout=0.05)) as connection:
                 connection.row_factory = sqlite3.Row
                 connection.execute("ATTACH DATABASE ? AS desktop", (index.absolute().as_uri() + "?mode=ro",))
                 connection.execute("PRAGMA query_only = ON")
                 receipts = {}
-                if connection.execute("SELECT 1 FROM desktop.sqlite_master WHERE name='thread_read_receipts'").fetchone():
+                receipt_cols = {r["name"] for r in connection.execute("PRAGMA desktop.table_info(thread_read_receipts)")}
+                if {"thread_id", "last_published_turn", "first_unread_turn"} <= receipt_cols:
                     receipts = {r[0]: (r[1], r[2]) for r in connection.execute(
                         "SELECT thread_id, last_published_turn, first_unread_turn FROM desktop.thread_read_receipts")}
                 sql = self.sql
-                if not any(col["name"] == "source" for col in connection.execute("PRAGMA desktop.table_info(threads)")):
+                cols = {col["name"] for col in connection.execute("PRAGMA desktop.table_info(threads)")}
+                if "source" not in cols:
                     sql = sql.replace("coalesce(source, '')", "''")
-                return [dict(row, receipt=receipts.get(row["id"])) for row in connection.execute(sql)]
-        except sqlite3.Error:
+                if "name" not in cols:
+                    sql = sql.replace("coalesce(nullif(name, ''), title)", "title")
+                if "agent_role" not in cols:
+                    sql = sql.replace("coalesce(agent_role, '')", "''")
+                rows = [dict(row, receipt=receipts.get(row["id"])) for row in connection.execute(sql)]
+                self.db_status = "ready"
+                return rows
+        except (sqlite3.Error, OSError) as error:
+            self.db_status = "incompatible" if "no such" in str(error) else "unavailable"
             return []
 
     def remove_expired(self, path, session, status, updated):

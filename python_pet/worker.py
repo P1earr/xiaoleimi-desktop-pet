@@ -71,8 +71,10 @@ class Turn:
 
     def open_thread(self, server):
         if not self.target:
-            return server.request(2, "thread/start", {"cwd": str(self.codex.project), "ephemeral": False, "approvalPolicy": "never"})["thread"]
-        parameters = {"threadId": self.session, "excludeTurns": True, "approvalPolicy": "never"}
+            workspace = self.codex.workspace
+            workspace.mkdir(parents=True, exist_ok=True)
+            return server.request(2, "thread/start", {"cwd": str(workspace), "ephemeral": False})["thread"]
+        parameters = {"threadId": self.session, "excludeTurns": True}
         self.forked = not self.may_resume()
         if not self.forked:
             try:

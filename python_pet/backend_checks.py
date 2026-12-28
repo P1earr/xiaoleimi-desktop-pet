@@ -78,6 +78,19 @@ class BackendChecks(unittest.TestCase):
         row, = self.codex.snapshots()
         self.assertEqual(row.status, "approval")
 
+    def test_versions_and_missing_data(self):
+        self.assertEqual(self.codex.desktop_rows(), [])
+        self.assertEqual(self.codex.db_status, "missing")
+        self.assertFalse((self.root / "state_5.sqlite").exists())
+        for version in (7, 11, 2):
+            (self.root / f"state_{version}.sqlite").touch()
+        self.assertEqual(self.codex.database("state").name, "state_11.sqlite")
+        (self.root / "thread_history_3.sqlite").touch()
+        self.assertEqual(self.codex.desktop_rows(), [])
+        self.assertEqual(self.codex.db_status, "incompatible")
+        (self.root / "XiaoLeimi.exe").touch()
+        self.assertEqual(self.codex.workspace, self.codex.state / "workspace")
+
     def new_turn(self, target=False):
         folder = self.root / uuid4().hex
         folder.mkdir()
@@ -112,6 +125,7 @@ class BackendChecks(unittest.TestCase):
                 with patch("python_pet.worker.AppServer", return_value=server):
                     turn.run()
                 self.assertEqual(server.request.call_args_list[0].args[1], f"thread/{mode}")
+                self.assertNotIn("approvalPolicy", server.request.call_args_list[0].args[2])
                 receipt = turn.folder / "receipt.json"
                 self.assertEqual(read_json(receipt)["forked"], mode == "fork")
                 final = read_json(self.codex.state / f"{selected}.json")

@@ -1,0 +1,29 @@
+﻿小蕾米桌宠  1.0.1   /   Windows x64 个人版
+
+双击 XiaoLeimi.exe 启动。若源码版还在运行，请先在托盘退出，避免两只桌宠同时出现。
+右键小蕾米可查看动画图鉴、调整大小、设置窗口吸附、切换网易云联动和开机自启。
+开机自启只对当前 Windows 用户生效。移动便携版前，请先关闭开机自启，在新位置重新开启。
+托盘菜单可以隐藏、显示或退出小蕾米。安装版可通过 Windows 已安装的应用卸载。
+配置按应用目录保存在 %LOCALAPPDATA%\CodexDesktopPet 下，升级保留配置。卸载也保留用户数据。
+
+已自带 Python 运行环境和角色图集。没有 Codex 时仍可使用桌宠和动画图鉴。
+任务状态和额度依赖本机登录的 Codex 及其本地数据。安装器不会注册或信任任何 Codex Hook。
+网易云音乐联动需要 Windows 版网易云客户端。仅检测播放状态，不录音。
+本地诊断请在程序目录运行 runtime\python.exe -B -m python_pet.wpf --verify。
+
+本版本供个人使用。小蕾米基础素材来自 remielle-codex-pet，角色及相关素材权利归原权利人。
+第三方依赖的许可文件随运行环境提供。未取得相关授权前请勿公开分发。
+
+连接自己的 Codex
+1. 在这台电脑上用自己的账号登录 Codex 桌面版，先在 Codex 内完成一次普通对话。
+2. 右键小蕾米，打开「Codex 连接」，点击刷新，分别查看登录、任务监听和额度。无需复制其他人的账号文件。
+3. 如未识别，可设置当前用户环境变量 LEIMI_CODEX_EXE 为本机 codex.exe 的完整路径。自定义数据目录请设置 CODEX_HOME，退出桌宠后重开。
+4. 桌宠发起的新会话使用个人数据下的独立目录，在连接面板点击「新会话目录」查看。处理具体项目请在 Codex 里打开项目，审批也请回 Codex 操作。
+5. 任务监听依赖本机 Codex 数据格式。更新 Codex 后若无法识别，请保留诊断状态反馈，勿发送密钥、聊天记录或账号文件。
+
+素材来源
+基础图集作者为 HanaAyane / 小蕾米。部分动作经过人工编辑及 AI 辅助重绘，跑步帧修正了画板黄色痕迹和发饰方向。
+https://github.com/HanaAyane/remielle-codex-pet
+https://github.com/HanaAyane/remielle-codex-pet/blob/main/ASSET-USAGE.md
+https://github.com/HanaAyane/remielle-codex-pet/blob/main/NOTICE.md
+原说明见 remielle 目录。角色及官方素材相关权利归米哈游及其他权利人。本项目为非商业同人作品，未获官方背书。

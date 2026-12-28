@@ -123,13 +123,88 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="PerchSwitch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Background="Transparent" Height="23">
+              <ContentPresenter VerticalAlignment="Center"/>
+              <Border x:Name="Rail" HorizontalAlignment="Right" Width="30" Height="17"
+                      Background="#B4BAC1" CornerRadius="9" Padding="2">
+                <Ellipse x:Name="Knob" Fill="White" Width="13" HorizontalAlignment="Left"/>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Rail" Property="Background" Value="#235D98"/>
+                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Rail" Property="Opacity" Value=".84"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="GalleryChoice" TargetType="ListBoxItem">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Chip" Margin="2" Background="#09000000" Height="25" CornerRadius="12">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#18000000"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Chip" Property="Background" Value="#235D98"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
   <Border Margin="14" CornerRadius="25" Background="{StaticResource ReminderGlass}"
           BorderBrush="{StaticResource ReminderRim}" BorderThickness="1">
     <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="4" Opacity=".15" Color="#282828"/></Border.Effect>
     <Grid>
       <Border CornerRadius="24" IsHitTestVisible="False" Background="{StaticResource ReminderHighlight}"/>
-      <StackPanel Margin="16,10,16,11">
+      <StackPanel x:Name="ConnectionPanel" Visibility="Collapsed" Margin="16,12,16,14" TextElement.FontSize="12">
+        <DockPanel Margin="0,0,0,8">
+          <Button x:Name="CloseConnection" DockPanel.Dock="Right" Style="{StaticResource SizeClose}" AutomationProperties.Name="关闭连接状态"/>
+          <Button x:Name="RefreshConnection" Content="重新检测" DockPanel.Dock="Right" Margin="0,0,8,0" Style="{StaticResource SizeAction}"/>
+          <TextBlock FontSize="13" FontWeight="Bold" Text="Codex 连接"/>
+        </DockPanel>
+        <DockPanel Margin="0,3"><TextBlock Width="92" Text="本机账号"/><TextBlock x:Name="LoginState" Foreground="#235D98"/></DockPanel>
+        <DockPanel Margin="0,3"><TextBlock Width="92" Text="会话监听"/><TextBlock x:Name="SessionState" Foreground="#235D98"/></DockPanel>
+        <DockPanel Margin="0,3"><TextBlock Width="92" Text="额度查询"/><TextBlock x:Name="LimitState" Foreground="#235D98"/></DockPanel>
+        <Border Height="1" Background="#16000000" Margin="0,7"/>
+        <TextBlock x:Name="ConnectionTip" TextWrapping="Wrap" Foreground="#535966" LineHeight="18"/>
+        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+          <Button x:Name="LaunchCodex" Content="打开 Codex" Style="{StaticResource SizeAction}"/>
+          <Button x:Name="OpenWorkspace" Content="新会话目录" Margin="7,0,0,0" Style="{StaticResource SizeAction}"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="GalleryPanel" Visibility="Collapsed" Margin="14,11,14,13">
+        <DockPanel Margin="3,0">
+          <Button x:Name="CloseGallery" DockPanel.Dock="Right" Style="{StaticResource SizeClose}" AutomationProperties.Name="关闭动画图鉴"/>
+          <Button x:Name="PlayGallery" DockPanel.Dock="Right" Style="{StaticResource SizeAction}" Content="暂停" Margin="0,0,7,0"/>
+          <Button x:Name="RunDirection" DockPanel.Dock="Right" Style="{StaticResource SizeAction}" Visibility="Collapsed" Margin="0,0,7,0"/>
+          <TextBlock Text="动画图鉴" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <Image x:Name="GalleryImage" Height="144" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <TextBlock x:Name="GalleryHint" TextAlignment="Center" FontSize="12" Foreground="#52565C" Margin="0,3,0,10"/>
+        <ListBox x:Name="GalleryList" Background="Transparent" BorderThickness="0" Padding="0" FontSize="12"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 ItemContainerStyle="{StaticResource GalleryChoice}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+      </StackPanel>
+      <StackPanel x:Name="SizePanel" Margin="16,10,16,11">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
@@ -153,6 +228,26 @@
           <TextBlock DockPanel.Dock="Left" Text="80%" FontSize="11" Foreground="#808080"/>
           <TextBlock DockPanel.Dock="Right" Text="160%" FontSize="11" Foreground="#808080"/>
         </DockPanel>
+      </StackPanel>
+      <StackPanel x:Name="PerchPanel" Visibility="Collapsed" Margin="16,10,16,12"
+                  TextElement.Foreground="#242424" TextElement.FontSize="12">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" x:Name="ClosePerch" Margin="9,0,0,0"
+                  Style="{StaticResource SizeClose}" AutomationProperties.Name="关闭吸附设置"/>
+          <CheckBox x:Name="PerchEnabled" Content="自动吸附" FontSize="13" FontWeight="Bold"
+                    Style="{StaticResource PerchSwitch}"/>
+        </DockPanel>
+        <StackPanel x:Name="PerchOptions">
+          <DockPanel Margin="0,7,0,0">
+            <TextBlock DockPanel.Dock="Right" x:Name="PerchValue" Foreground="#235D98" FontWeight="SemiBold"/>
+            <TextBlock Text="吸附范围"/>
+          </DockPanel>
+          <Slider x:Name="PerchRange" Margin="0,3,0,7" Minimum="10" Maximum="120" Value="42"
+                  TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                  IsMoveToPointEnabled="True" Style="{StaticResource SizeSlider}" AutomationProperties.Name="吸附范围"/>
+          <Border Height="1" Background="#14000000" Margin="0,0,0,6"/>
+          <CheckBox x:Name="FollowClicked" Content="跟随最近点击的窗口" Style="{StaticResource PerchSwitch}"/>
+        </StackPanel>
       </StackPanel>
     </Grid>
   </Border>

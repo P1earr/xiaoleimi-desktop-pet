@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -10,8 +11,12 @@ from threading import Thread
 
 
 def codex_executable():
-    if found := shutil.which("codex.exe"):
-        return found
+    custom = os.environ.get("LEIMI_CODEX_EXE")
+    if custom:
+        path = Path(custom.strip('"'))
+        if not path.is_absolute() or path.name.lower() != "codex.exe" or not path.is_file():
+            raise FileNotFoundError("请检查 LEIMI_CODEX_EXE 指定的 codex.exe 路径。")
+        return str(path)
     repository = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"
     candidates = []
     try:
@@ -20,16 +25,28 @@ def codex_executable():
                 name = winreg.EnumKey(packages, i)
                 if not name.startswith("OpenAI.Codex_"):
                     continue
-                with winreg.OpenKey(packages, name) as package:
-                    location = winreg.QueryValueEx(package, "PackageRootFolder")[0]
-                version = tuple(int(part) for part in name.split("_")[1].split("."))
-                candidates.append((version, Path(location) / "app" / "resources" / "codex.exe"))
+                try:
+                    with winreg.OpenKey(packages, name) as package:
+                        location = winreg.QueryValueEx(package, "PackageRootFolder")[0]
+                    version = tuple(int(part) for part in name.split("_")[1].split("."))
+                    candidates.append((version, Path(location) / "app" / "resources" / "codex.exe"))
+                except (OSError, ValueError):
+                    continue
     except (OSError, ValueError):
         pass
     for _, executable in sorted(candidates, reverse=True):
         if executable.is_file():
             return str(executable)
-    raise FileNotFoundError("找不到 Codex，请先打开 Codex 桌面应用。")
+    if found := shutil.which("codex.exe"):
+        return found
+    npm = Path(os.environ.get("APPDATA", Path.home())) / "npm/node_modules/@openai/codex"
+    for root in (npm, npm / "node_modules/@openai/codex-win32-x64"):
+        vendor = root / "vendor/x86_64-pc-windows-msvc"
+        for folder in ("bin", "codex"):
+            exe = vendor / folder / "codex.exe"
+            if exe.is_file():
+                return str(exe)
+    raise FileNotFoundError("找不到 Codex，请先安装并打开 Codex 桌面应用。")
 
 
 class AppServer:
@@ -89,6 +106,12 @@ class AppServer:
             return {}
         if message is None:
             raise RuntimeError("Codex App Server closed its event stream.")
+        if "method" in message and "id" in message:
+            # We have no approval UI. Never grant access on behalf of the user.
+            self.process.stdin.write(json.dumps({"id": message["id"], "error": {
+                "code": -32601, "message": "Interactive request unsupported by desktop pet"}}) + "\n")
+            self.process.stdin.flush()
+            return {}
         return message
 
     def request(self, request_id, method, params=None, timeout=30, preserve=False):

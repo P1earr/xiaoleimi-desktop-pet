@@ -28,6 +28,147 @@ def descendants(visual):
         yield from descendants(VisualTreeHelper.GetChild(visual, index))
 
 
+def verify_perch(pet):
+    from .perch import find_window
+    from System.Windows import RoutedEventArgs
+    from System.Windows.Controls import MenuItem
+    g = pet.layout.geometry()
+    w = g.work
+    top = round((w.top + w.bottom) / 2)
+    cx = round((w.left + w.right) / 2)
+    r = wintypes.RECT(w.left + 5, top, w.right - 10, w.bottom - 5)
+    pointer = wintypes.POINT(cx, top)
+    with patch('python_pet.perch.window_order', return_value=[0]), \
+         patch('python_pet.perch.visible_frame', return_value=(1, r)) as frame, \
+         patch('python_pet.wpf_controller.cursor_position', return_value=pointer):
+        pet.perch_enabled = True
+        pet.layout.move(g, cx, top - 84.5 * pet.pet_size * g.sy, w)
+        g = pet.layout.geometry()
+        distant = replace(g, y=g.y-68*g.sy)
+        assert not find_window(distant, pet.pet_size)
+        drop = wintypes.POINT(cx, round(top-35*g.sy))
+        assert find_window(distant, pet.pet_size, drop)
+        assert not find_window(distant, pet.pet_size, drop, radius=30)
+        assert not find_window(replace(g, y=g.y-100*g.sy), pet.pet_size,
+                               wintypes.POINT(cx, round(top-100*g.sy)))
+        pet.mouse_down()
+        pet.animation.dragging = True
+        pet.mouse_up()
+        assert pet.perch and not pet.drag
+        p = pet.perch
+        if p.duration:
+            poses = set()
+            t0 = monotonic()
+            for i in range(120):
+                with patch('python_pet.wpf_controller.monotonic', return_value=t0+i/60):
+                    pet.render_perch()
+                if p.landed:
+                    break
+                poses.add(pet.frame)
+            assert poses == {(-51, j) for j in range(21)}, poses
+            assert p.landed and not pet.perch_rendering
+        else:
+            pet.tick_animation()
+        assert len({p.pose(p.start+p.duration+(i+.5)/25, True) for i in range(48)}) == 48
+        assert all((-50, i) in pet.frames for i in range(48))
+        r.top -= 24
+        r.right -= 33
+        pet.queue_follow()
+        r.right -= 5
+        pet.queue_follow()
+        assert pet.follow_queued
+        pet.window.Dispatcher.Invoke(DispatcherPriority.Background, Action(lambda: None))
+        assert not pet.follow_queued and p.layout_dirty
+        assert abs(pet.layout.geometry().y + 84.5 * pet.pet_size * g.sy - r.top) <= 1
+        pet.tick_animation()
+        assert not p.layout_dirty
+        g = pet.layout.geometry()
+        assert abs(g.y + 84.5 * pet.pet_size * g.sy - r.top) <= 1
+        assert g.x + 57 * pet.pet_size * g.sx < r.right - 150 * g.sx
+        assert pet.frame[0] == -50
+        with patch.object(pet, "music_enabled", True), patch.object(pet, "rows", []):
+            pet.playback.playing = True
+            pointer.x, pointer.y = round(g.x), round(g.y + 45*g.sy)
+            pet.tick_animation()
+            assert pet.perch is p and pet.frame == (-2, 0)
+            started = pet.listening.started
+            r.top += 12
+            pet.tick_animation()
+            assert pet.listening.started == started and pet.perch is p
+            pet.playback.playing = False
+            pet.tick_animation()
+            assert pet.perch is p and pet.frame[0] == -50
+            assert pet.Sprite.RenderTransform == pet.release_offset
+            g = pet.layout.geometry()
+        # Pull her along the title bar, then move that same window a little
+        # without ever leaving the magnetic range. Music must yield to landing.
+        pointer.x, pointer.y = round(g.x), round(g.y + 45*g.sy)
+        pet.mouse_down()
+        pointer.x -= round(90*g.sx)
+        pet.mouse_move(None, SimpleNamespace(LeftButton=MouseButtonState.Pressed))
+        pet.mouse_up()
+        now = monotonic()
+        pet.check_perch(now)
+        pet.check_perch(now+.2)
+        assert pet.perch is None and pet.perch_ignored
+        pet.Sprite.RenderTransform = pet.listening.scale
+        pet.render_frame(pet.listening.pose(now))
+        r.top += round(9*g.sy)
+        pet.check_perch(now+.4)
+        pet.check_perch(now+.6)
+        assert pet.perch and pet.listening.started is None
+        assert pet.Sprite.RenderTransform == pet.release_offset
+        pet.update_menu()
+        item = next(i for i in pet.menu.Items if getattr(i, "Header", "") == "自动吸附")
+        item.RaiseEvent(RoutedEventArgs(MenuItem.ClickEvent))
+        panel = pet.size_window
+        panel.UpdateLayout()
+        assert panel.IsVisible and panel.FindName("PerchPanel").IsVisible
+        assert not panel.FindName("SizePanel").IsVisible
+        panel.Opacity = 0
+        from System.Windows.Controls import CheckBox
+        for enabled in (False, True):
+            pet.perch_switch.IsChecked = enabled
+            pet.perch_switch.RaiseEvent(RoutedEventArgs(CheckBox.ClickEvent))
+            assert pet.perch is None and pet.perch_enabled == enabled
+            assert pet.perch_slider.IsEnabled == enabled
+            assert read_json(pet.codex.state / "settings.json")["windowPerch"] == enabled
+        pet.perch_slider.Value = 108
+        pet.follow_switch.IsChecked = True
+        pet.follow_switch.RaiseEvent(RoutedEventArgs(CheckBox.ClickEvent))
+        saved = read_json(pet.codex.state / "settings.json")
+        assert saved["perchRadius"] == 108 and saved["followClickedWindow"]
+        panel.Hide()
+        # Move the window to the stationary pet, with no click or drag.
+        now = monotonic() + 1
+        r.top += round(85*g.sy)
+        assert find_window(pet.layout.geometry(), pet.pet_size, radius=108)
+        pet.perch_slider.Value = 42
+        pet.check_perch(now)
+        assert pet.perch is None and pet.perch_candidate is None
+        with patch("python_pet.wpf_controller.user32.GetAsyncKeyState", side_effect=[-32768, 0]), \
+             patch("python_pet.wpf_controller.clicked_window", return_value=(0, 1)):
+            pet.observe_click(pointer, now)
+            pet.check_perch(now+.1)
+            assert pet.perch is None
+            pet.observe_click(pointer, now+.12)
+            pet.check_perch(now+.18)
+            assert pet.perch and pet.perch.hwnd == 0
+            pet.detach_perch()
+        pet.follow_switch.IsChecked = False
+        pet.follow_switch.RaiseEvent(RoutedEventArgs(CheckBox.ClickEvent))
+        r.top -= round(85*g.sy)
+        pet.check_perch(now+.2)
+        assert pet.perch is None
+        pet.check_perch(now+.4)
+        assert pet.perch and pet.perch.hwnd == 0
+        frame.return_value = None
+        pet.render_perch()
+        pet.tick_animation()
+        assert pet.perch is None
+    print("Window perch: release, 48 poses, title bar tracking, menu preference and detach passed.")
+
+
 def verify_edges(pet):
     assert len(pet.edge_images) == 32
     for n in range(29, 34):
@@ -288,7 +429,7 @@ def verify_controller(project):
                 for i, frame in enumerate(idle.clips[gesture]):
                     key = idle.pose(due + (i + .1) * idle.period, pet.frames)
                     assert key == frame and key in pet.frames
-                assert idle.pose(due + 2, pet.frames) == (0, 0)
+                assert idle.pose(due + 4, pet.frames) == (0, 0)
             for side in (-1, 1):
                 watch = EdgeMotion(side, automatic=True)
                 watch.play("watch", 1)
@@ -333,6 +474,39 @@ def verify_controller(project):
             assert not any(isinstance(header, str) and header.startswith("角色大小：") for header in headers)
             from System.Windows import RoutedEventArgs
             from System.Windows.Controls import Button, MenuItem
+            with patch.object(pet, "refresh_quota") as refresh:
+                items["Codex 连接"].RaiseEvent(RoutedEventArgs(MenuItem.ClickEvent))
+                refresh.assert_called_once_with(automatic=True)
+                assert pet.size_window.FindName("ConnectionPanel").IsVisible
+                for status, db, label in (("login", "missing", "请登录 ChatGPT"),
+                                          ("live", "ready", "已登录 ChatGPT")):
+                    pet.connection = (status, None)
+                    pet.codex.db_status = db
+                    pet.sync_connection()
+                    assert pet.size_window.FindName("LoginState").Text == label
+                pet.size_window.Hide()
+            items["动画图鉴"].RaiseEvent(RoutedEventArgs(MenuItem.ClickEvent))
+            gallery = pet.gallery
+            assert gallery.list.Items.Count == 12
+            for index in range(12):
+                gallery.list.SelectedIndex = index
+                assert gallery.picture.Source and len(gallery.frames) == len(gallery.ends)
+                if index == gallery.run_index:
+                    for row, run in enumerate(gallery.runs, 1):
+                        assert len(run) == 8
+                        for i, frame in enumerate(run):
+                            assert frame is pet.frames[row, i]
+                            assert frame.Source.PixelHeight == 416
+                            assert frame.SourceRect.Y == (row - 1) * 208
+                    assert gallery.frames is gallery.runs[0]
+                    gallery.switch_run()
+                    assert gallery.frames is gallery.runs[1]
+            gallery.toggle()
+            assert not gallery.timer.IsEnabled
+            gallery.toggle()
+            assert gallery.timer.IsEnabled
+            pet.size_window.Hide()
+            assert not gallery.timer.IsEnabled
             items["调整大小"].RaiseEvent(RoutedEventArgs(MenuItem.ClickEvent))
             assert pet.size_window is not None and pet.size_window.IsVisible
             pet.size_window.Opacity = 0
@@ -552,6 +726,7 @@ def verify_controller(project):
             pet.Pet.ReleaseMouseCapture()
             pet.mouse_released()
             assert not pet.animation.dragging
+            verify_perch(pet)
             with patch("python_pet.wpf_controller.random.random", return_value=0) as roll:
                 verify_edges(pet)
                 pet.set_pet_size(1.3)
