@@ -53,4 +53,4 @@
 
 ## 素材与致谢
 
-基础图集来自 [HanaAyane / 小蕾米](https://github.com/HanaAyane/remielle-codex-pet)，基于《绝区零》公开素材，经人工编辑和 AI 辅助重绘。角色及官方素材相关权利归米哈游及其他权利人。详见[本项目改动记录](ASSET-USAGE.md)、[上游素材说明](packaging/remielle/ASSET-USAGE.md)和[版权声明](packaging/remielle/NOTICE.md)。
+感谢上游作者同意本项目在非商业同人交流范围内使用、修改部分素材，并随 GitHub 项目和免费安装包发布。基础图集来自 [HanaAyane / 小蕾米](https://github.com/HanaAyane/remielle-codex-pet)，基于《绝区零》公开素材，经人工编辑和 AI 辅助重绘。角色及官方素材相关权利归米哈游及其他权利人。详见[本项目改动记录](ASSET-USAGE.md)、[上游素材说明](packaging/remielle/ASSET-USAGE.md)和[版权声明](packaging/remielle/NOTICE.md)。

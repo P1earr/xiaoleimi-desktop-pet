@@ -6,7 +6,7 @@
 
 本地构建产物在 `release`。安装版双击 `XiaoLeimi-1.0.1-Setup.exe`，便携版完整解压后运行 `XiaoLeimi.exe`。两种版本均自带 Python 和角色素材。安装前先退出其他副本，避免显示两只桌宠。配置按目录隔离。右键桌宠或托盘图标可切换当前用户的开机自启，默认关闭。移动便携版前请关闭自启。
 
-详细操作见 [使用说明](../packaging/使用说明.txt)。本地构建在 Windows x64、PowerShell 7、CPython 3.13 x64 与已安装 requirements-wpf.txt 的 .pet-venv 环境下运行 `./packaging/build.ps1`。需要下述原版图集和 .NET Framework 4.x 编译器。首次构建会下载并校验 Python 嵌入包和 NSIS，产物附 SHA256SUMS.txt。仅供个人使用，请勿将未获分发授权的角色素材和成品公开发布。
+详细操作见 [使用说明](../packaging/使用说明.txt)。本地构建在 Windows x64、PowerShell 7、CPython 3.13 x64 与已安装 requirements-wpf.txt 的 .pet-venv 环境下运行 `./packaging/build.ps1`。需要下述原版图集和 .NET Framework 4.x 编译器。首次构建会下载并校验 Python 嵌入包和 NSIS，产物附 SHA256SUMS.txt。本项目用于非商业学习与同人交流，素材使用范围见[来源与改动记录](../ASSET-USAGE.md)。
 
 ## 源码版
 

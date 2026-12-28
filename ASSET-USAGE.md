@@ -14,6 +14,6 @@
 | assets/idle.gif、writing.png | 用于待机和写字表现 |
 | Q版蕾米/ | 官方 Spine 参考文件及拆分图，仅作本机参考，已从当前分支历史移除 |
 
-以上记录描述本项目的处理方式。素材限非商业同人交流，保留原作者署名及来源，角色素材的权利归原权利人。上游作者已收到联系请求，公开分发范围待回复确认。
+以上记录描述本项目的处理方式。素材限非商业同人交流，保留原作者署名及来源，角色素材的权利归原权利人。经作者私信同意，XiaoLeimi 可在非商业学习与同人交流范围内使用和修改其制作、整理的部分素材，并随 GitHub 项目及免费安装包发布。该许可仅涉及作者有权许可的部分，不代表米哈游或其他权利人的授权。
 
 上游原文见 [素材使用说明](https://github.com/HanaAyane/remielle-codex-pet/blob/main/ASSET-USAGE.md) 和 [版权声明](https://github.com/HanaAyane/remielle-codex-pet/blob/main/NOTICE.md)。

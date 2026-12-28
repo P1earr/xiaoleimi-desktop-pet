@@ -12,7 +12,7 @@
 本地诊断请在程序目录运行 runtime\python.exe -B -m python_pet.wpf --verify。
 
 本版本供个人使用。小蕾米基础素材来自 remielle-codex-pet，角色及相关素材权利归原权利人。
-第三方依赖的许可文件随运行环境提供。未取得相关授权前请勿公开分发。
+第三方依赖的许可文件随运行环境提供。请遵守各项素材和依赖的使用条件。
 
 连接自己的 Codex
 1. 在这台电脑上用自己的账号登录 Codex 桌面版，先在 Codex 内完成一次普通对话。
@@ -22,6 +22,7 @@
 5. 任务监听依赖本机 Codex 数据格式。更新 Codex 后若无法识别，请保留诊断状态反馈，勿发送密钥、聊天记录或账号文件。
 
 素材来源
+经上游作者同意，本项目可在非商业同人交流范围内使用、修改其制作和整理的部分素材，并随 GitHub 项目及免费安装包发布。
 基础图集作者为 HanaAyane / 小蕾米。部分动作经过人工编辑及 AI 辅助重绘，跑步帧修正了画板黄色痕迹和发饰方向。
 https://github.com/HanaAyane/remielle-codex-pet
 https://github.com/HanaAyane/remielle-codex-pet/blob/main/ASSET-USAGE.md
