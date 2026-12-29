@@ -1,3 +1,5 @@
+![小蕾米 · XiaoLeimi 1.0.1 — 跑步、写字、任务完成、听音乐、窗口栖息和打瞌睡](docs/animations/xiaoleimi.gif)
+
 # 小蕾米 · XiaoLeimi
 
 一只陪你写代码的 Windows 桌宠。Codex 工作时，她会低头写字。任务完成时，她会开心地跳起来，点一下未读气泡就能回到对应会话。
@@ -6,13 +8,16 @@
 
 [下载安装](#下载安装) · [连接 Codex](#连接-codex) · [使用与开发指南](docs/guide.md) · [项目清单](PROJECT.md) · [素材来源与改动](ASSET-USAGE.md)
 
-## 动作预览
+<details>
+<summary>展开查看六个动作的大图</summary>
 
 | 拖动跑步 | Codex 写字 | 任务完成 |
 | :---: | :---: | :---: |
 | ![向右跑步](docs/animations/running.gif) | ![低头写字](docs/animations/writing.gif) | ![开心跳跃](docs/animations/completion.gif) |
 | **听音乐** | **窗口栖息** | **打瞌睡** |
 | ![戴耳机摇头](docs/animations/listening.gif) | ![坐在窗口边晃脚](docs/animations/perch.gif) | ![睡着后轻轻呼吸](docs/animations/nap.gif) |
+
+</details>
 
 ## 功能介绍
 
