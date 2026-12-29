@@ -20,7 +20,7 @@
 
 ## 开发与维护
 
-在仓库根目录运行 `.\Start-Pet.cmd --verify` 执行后台和 WPF 自检。构建前请按[开发指南](docs/guide.md)准备本机图集和依赖，再用 PowerShell 7 运行 `.\packaging\build.ps1`。
+在仓库根目录运行 `.\Start-Pet.cmd --verify` 执行后台和 WPF 自检。构建前请按[开发指南](docs/guide.md)准备依赖，再用 PowerShell 7 运行 `.\packaging\build.ps1`。
 
 `main` 存放源码，`downloads` 存放已校验的安装包、便携包和 SHA-256。下载链接指向具体提交，方便同一版本的不同构建分别核对。
 

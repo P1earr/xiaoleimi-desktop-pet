@@ -7,4 +7,4 @@ $manifest | Set-Content .build/remove.nsh -Encoding utf8BOM
 if($LASTEXITCODE){throw 'Installer'}
 & .pet-venv/Scripts/python.exe packaging/portable.py
 if($LASTEXITCODE){throw 'ZIP'}
-Get-FileHash release/*.exe,release/*.zip | ForEach-Object { $_.Hash+'  '+(Split-Path $_.Path -Leaf) } | Set-Content release/SHA256SUMS.txt -Encoding ascii
+Get-FileHash release/XiaoLeimi-1.0.1-Setup.exe,release/XiaoLeimi-1.0.1-Portable.zip | ForEach-Object { $_.Hash+'  '+(Split-Path $_.Path -Leaf) } | Set-Content release/SHA256SUMS.txt -Encoding ascii

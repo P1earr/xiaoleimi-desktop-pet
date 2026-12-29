@@ -28,10 +28,10 @@
 
 | 下载 | 操作 |
 | --- | --- |
-| [安装版 EXE](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/XiaoLeimi-1.0.1-Setup.exe) | 在文件页点击下载图标，双击安装。默认安装到 `%LOCALAPPDATA%\Programs\XiaoLeimi`，可在 Windows 已安装的应用中卸载。 |
-| [便携版 ZIP](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/XiaoLeimi-1.0.1-Portable.zip) | 下载后完整解压到一个文件夹，双击 `XiaoLeimi.exe`。移动目录前先关闭开机自启。 |
+| [安装版 EXE](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/0f50969183339df26689579a481941d7e2a521de/XiaoLeimi-1.0.1-Setup.exe) | 在文件页点击下载图标，双击安装。默认安装到 `%LOCALAPPDATA%\Programs\XiaoLeimi`，可在 Windows 已安装的应用中卸载。 |
+| [便携版 ZIP](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/0f50969183339df26689579a481941d7e2a521de/XiaoLeimi-1.0.1-Portable.zip) | 下载后完整解压到一个文件夹，双击 `XiaoLeimi.exe`。移动目录前先关闭开机自启。 |
 
-[SHA-256 校验值](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/6f651abb4102d058c7dea2c19e8f52393a4ceda2/SHA256SUMS.txt) · [使用说明](packaging/使用说明.txt)
+[SHA-256 校验值](https://github.com/P1earr/xiaoleimi-desktop-pet/blob/0f50969183339df26689579a481941d7e2a521de/SHA256SUMS.txt) · [使用说明](packaging/使用说明.txt)
 
 ## 连接 Codex
 

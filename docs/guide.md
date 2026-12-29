@@ -6,7 +6,7 @@
 
 本地构建产物在 `release`。安装版双击 `XiaoLeimi-1.0.1-Setup.exe`，便携版完整解压后运行 `XiaoLeimi.exe`。两种版本均自带 Python 和角色素材。安装前先退出其他副本，避免显示两只桌宠。配置按目录隔离。右键桌宠或托盘图标可切换当前用户的开机自启，默认关闭。移动便携版前请关闭自启。
 
-详细操作见 [使用说明](../packaging/使用说明.txt)。本地构建在 Windows x64、PowerShell 7、CPython 3.13 x64 与已安装 requirements-wpf.txt 的 .pet-venv 环境下运行 `./packaging/build.ps1`。需要下述原版图集和 .NET Framework 4.x 编译器。首次构建会下载并校验 Python 嵌入包和 NSIS，产物附 SHA256SUMS.txt。本项目用于非商业学习与同人交流，素材使用范围见[来源与改动记录](../ASSET-USAGE.md)。
+详细操作见 [使用说明](../packaging/使用说明.txt)。本地构建在 Windows x64、PowerShell 7、CPython 3.13 x64 与已安装 requirements-wpf.txt 的 .pet-venv 环境下运行 `./packaging/build.ps1`。需要.NET Framework 4.x 编译器。首次构建会下载并校验 Python 嵌入包和 NSIS，产物附 SHA256SUMS.txt。本项目用于非商业学习与同人交流，素材使用范围见[来源与改动记录](../ASSET-USAGE.md)。
 
 ## 源码版
 
@@ -18,8 +18,8 @@
 - 64 位 Python 3.11 或更新版本，`python` 命令在 PATH 中可用（首次启动用它创建 `.pet-venv`）。
 - 仅启用源码项目 Hook 时需要 Git for Windows。Hook 命令通过 `git rev-parse --show-toplevel` 定位项目根目录。
 - 需要 Codex 联动时，请安装并登录自己的 Codex 桌面版。
-- 小蕾米精灵图：默认读取 `%USERPROFILE%\.codex\pets\xiaolemi\spritesheet.webp`；设置了 `CODEX_HOME` 时读取 `%CODEX_HOME%\pets\xiaolemi\spritesheet.webp`。精灵图不在仓库里，需要自己准备。
-- 首次启动需要联网，用 pip 把 `pythonnet==3.2.1` 安装到 `.pet-venv`。
+- 基础精灵图随仓库提供，位于 `assets/spritesheet.png`。
+- 首次启动需要联网，用 pip 将 `requirements-wpf.txt` 中的依赖安装到 `.pet-venv`。
 
 ## 快速开始
 
@@ -45,7 +45,7 @@ Start-Pet.cmd --verify
 
 ## 动画与交互
 
-角色使用本机的「小蕾米」，从 `~/.codex/pets/xiaolemi/spritesheet.webp` 读取基础动画帧。待机时呼吸和眨眼。鼠标进入角色周围约 200 个逻辑像素时，她会用 32 个朝向看向光标；朝向切换共用固定坐姿，头部按统一尺寸显示，转向过渡约 0.35 秒。指针落到角色身上时，她会停住当前姿势并轻轻放大 5.5%，移开后缩回原尺寸并继续跟随，不会在悬停时跳起。拖动时朝移动方向播放动画。
+角色从 `assets/spritesheet.png` 读取基础动画帧。待机时呼吸和眨眼。鼠标进入角色周围约 200 个逻辑像素时，她会用 32 个朝向看向光标；朝向切换共用固定坐姿，头部按统一尺寸显示，转向过渡约 0.35 秒。指针落到角色身上时，她会停住当前姿势并轻轻放大 5.5%，移开后缩回原尺寸并继续跟随，不会在悬停时跳起。拖动时朝移动方向播放动画。
 
 右键菜单里的「调整大小」会弹出一张与提醒气泡同风格的紧凑磨砂玻璃卡片：拖动滑条即可把角色大小调成 **80%～160%**，精确到 **1%**（例如 131%），旁边的百分比实时显示当前大小；点「重置」回到 100%，点右上角「×」或按 `Esc` 收起。也可以把鼠标放在角色上直接用**滚轮**调整，每次增减 1%。选择会保存到状态目录的 `settings.json`，下次启动继续沿用。角色以底部中心为锚点缩放，调大后会向上、向两侧展开并自动留在屏幕工作区内。贴边隐藏期间菜单暂不显示「调整大小」，跳出后可继续调整。
 

@@ -4,7 +4,7 @@
 
 | 文件 | 本项目的处理 |
 | --- | --- |
-| spritesheet.webp | 从本机 Codex 小蕾米目录读取，构建时转为 spritesheet.png，裁取首帧制作图标 |
+| assets/spritesheet.png | 由上游 spritesheet.webp 转换，源码与成品共用，构建时，裁取首帧制作图标 |
 | assets/running.png | 沿用原版跑步帧，去除画板黄色痕迹，修复书本描边，统一左右跑动时的发饰位置 |
 | assets/heads-left.png、heads-right.png | 调整转头方向、头部尺寸、身体定位和发色，组成 32 向跟随 |
 | assets/reading-turn.png、raise-board.png | 补充待机、回正和举画板之间的过渡 |
