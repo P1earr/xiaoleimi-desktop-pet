@@ -24,7 +24,7 @@ Get-ChildItem .pet-venv/Lib/site-packages | Where-Object Name -Match '^(cffi|_cf
 }
 Copy-Item assets -Destination .build/app -Recurse -Force
 Copy-Item packaging/remielle -Destination .build/app -Recurse -Force
-Copy-Item ASSET-USAGE.md -Destination .build/app -Force
+Copy-Item LICENSE,ASSET-USAGE.md -Destination .build/app -Force
 Copy-Item ui -Destination .build/app -Recurse -Force
 Copy-Item python_pet/*.py,python_pet/*.sql -Destination .build/app/python_pet
 & .pet-venv/Scripts/python.exe -m packaging.convert
